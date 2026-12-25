@@ -1,0 +1,37 @@
+{
+  "name": "shiptrace-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ShipTrace backend API, GitHub sync adapter, and pure analytics engine",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.json && node -e \"import('node:fs').then(fs => { fs.mkdirSync('dist/seeds', { recursive: true }); fs.copyFileSync('src/seeds/preseededSnapshots.json', 'dist/seeds/preseededSnapshots.json'); })\"",
+    "start": "node dist/index.js",
+    "seed": "tsx src/scripts/seed.ts",
+    "seed:prod": "node dist/scripts/seed.js",
+    "capture-seeds": "tsx src/scripts/capturePreseededSnapshots.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "mongoose": "^8.9.5",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.13.4",
+    "@types/supertest": "^6.0.2",
+    "mongodb-memory-server": "^12.1.0",
+    "supertest": "^7.0.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.7"
+  }
+}
