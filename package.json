@@ -1,0 +1,17 @@
+{
+  "name": "shiptrace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GitHub delivery metrics, provenance, and evidence explorer",
+  "engines": {
+    "node": "22.x",
+    "npm": ">=10.0.0"
+  },
+  "scripts": {
+    "heroku-postbuild": "npm --prefix server ci --include=dev && npm --prefix server run build && npm --prefix server prune --omit=dev && npm --prefix client ci --include=dev && npm --prefix client run build && rm -rf client/node_modules",
+    "build": "npm --prefix server run build && npm --prefix client run build",
+    "start": "node server/dist/index.js",
+    "seed": "node server/dist/scripts/seed.js",
+    "test": "npm --prefix server test && npm --prefix client test"
+  }
+}
