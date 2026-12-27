@@ -4,10 +4,10 @@ ShipTrace is a MERN-stack GitHub delivery analytics workspace. It measures obser
 
 | Artifact | Link |
 |---|---|
+| Live application | [frigga.opxz.dev](https://frigga.opxz.dev) |
+| Live API health | [`GET /api/v1/health`](https://g7ltn9zp79lrvs2b.67f.lambda-web.ap-south-1.on.aws/api/v1/health) |
 | Public repository | [github.com/opx0/frigga-code0](https://github.com/opx0/frigga-code0) |
 | CI status | [![ShipTrace CI](https://github.com/opx0/frigga-code0/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/opx0/frigga-code0/actions/workflows/ci.yml) |
-| Local API health | `GET http://localhost:5000/api/v1/health` after starting the server ([Section 12](#12-running-the-application)) |
-| Demonstration | Screenshots in [Section 10](#10-screenshots-and-demonstration); no hosted deployment URL or video is claimed |
 | Codebase documentation | [docs/](docs/README.md) — codebase guide, API reference, data model, testing, deployment, and Code0 notes |
 
 ## 1. Executive summary
@@ -159,7 +159,7 @@ Select any repository card to open the **Repository Detail Workspace**, headed b
 
 ### Demonstration note
 
-The four application screenshots above are the demonstration evidence for this submission, captured from the seeded app running locally on 2026-12-27. No hosted deployment URL or recorded video is claimed or linked. To reproduce the same views, follow Sections 11–12 and run the seed command; the two Code0 review captures are in [docs/code0-usage.md](docs/code0-usage.md).
+The live workspace is hosted at [frigga.opxz.dev](https://frigga.opxz.dev) (AWS Amplify frontend backed by AWS Lambda Web Functions at [`https://g7ltn9zp79lrvs2b.67f.lambda-web.ap-south-1.on.aws/api/v1`](https://g7ltn9zp79lrvs2b.67f.lambda-web.ap-south-1.on.aws/api/v1/health) and MongoDB Atlas). The four application screenshots above were captured from the seeded application running locally on 2026-12-27; to run locally, follow Sections 11–12. The two Code0 review captures are in [docs/code0-usage.md](docs/code0-usage.md).
 
 ## 11. Setup and installation
 
@@ -287,4 +287,4 @@ Code0 did not edit files in the two captured review sessions. I treated its find
 - **Sampled change-size and CI enrichment.** Diff sizes and commit check runs inspect at most the latest 15 merged PRs per repository to stay within GitHub's 60 requests per hour unauthenticated quota.
 - **Single-workspace model.** Authentication, role permissions, scheduled polling workers, and webhook listeners are out of scope.
 - **Rate limits and page caps.** Repeated live syncs across several repositories without `GITHUB_TOKEN` exhaust GitHub's unauthenticated IP quota, leaving stored snapshots and quota reset timestamps intact. Base PR sync stops at 2 pages (200 PRs) and releases at 1 page (100 releases) per sync; truncated syncs now stay `partial`, keep the previous ETag, and require a later sync to backfill missing pages instead of silently looking complete.
-- **No hosted demonstration link.** The public repository includes screenshots and local run instructions, but no deployed URL, video, or live public API endpoint is claimed.
+- **No walkthrough video.** Live hosting is available at [frigga.opxz.dev](https://frigga.opxz.dev) alongside the local screenshots, and no recorded video is included.
