@@ -27,6 +27,7 @@ This runs `server` `tsc` plus copies the seed snapshot JSON into `server/dist/se
 | `CLIENT_ORIGIN` | No | `http://localhost:5173` | Comma-separated allowlist for CORS and Helmet `connect-src`. Include the public frontend origin if the UI is hosted separately; same-origin production serving works without adding another origin. |
 | `GITHUB_TOKEN` | No | Empty | Optional fine-grained/classic PAT with public-repo read access. Raises the REST quota from 60 to 5,000 requests per hour. Never commit it. |
 | `SERVE_STATIC` | No | `false` | `true` serves `client/dist` even when `NODE_ENV` is not `production`. |
+| `AWS_LAMBDA_HTTP_ENDPOINT` | No | Unset | Read directly from `process.env`; when set to `host:port`, the server binds HTTP first and connects MongoDB lazily for Lambda Web Adapter compatibility. |
 | `VITE_API_BASE_URL` | Build-time only | `/api/v1` | Client API base URL. Set at build time if the frontend calls a different API origin; the checked-in `client/.env.example` uses `http://localhost:5000/api/v1`. |
 
 Server env loading in `server/src/config/env.ts` reads `server/.env`, then root `.env` if present, then `process.env`, and validates values with Zod. Root `.env` and `server/.env` are gitignored.
@@ -94,6 +95,10 @@ Use a MongoDB Atlas cluster or another persistent MongoDB service because dyno f
 ### Docker
 
 `docker-compose.yml` runs only MongoDB. The application builds and runs on the host or in any Node 22 runtime. The Compose service exposes `27017`, mounts `shiptrace_mongo_data`, and checks availability with `db.adminCommand('ping').ok`.
+
+### AWS Lambda Web Adapter compatibility
+
+When the environment provides `AWS_LAMBDA_HTTP_ENDPOINT` (for example `0.0.0.0:8080`), `server/src/index.ts` binds HTTP immediately to that host and port instead of blocking the container init on MongoDB. Route middleware on `/api/v1` ensures the MongoDB connection before data handlers run and returns errors through the JSON envelope. `GET /api/v1/health` waits at most 2.5 seconds for the driver and otherwise reports the current `database`/`status` values so the probe still responds quickly.
 
 ## Request path and network controls
 

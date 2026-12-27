@@ -24,12 +24,12 @@ Watch mode is available with `npm --prefix server run test:watch` and `npm --pre
 
 ## Current coverage
 
-At the time of writing, the suites contain **26 automated tests**: 25 server tests across 3 files and 1 client test.
+At the time of writing, the suites contain **27 automated tests**: 26 server tests across 3 files and 1 client test.
 
 | Suite | File | Tests | What it verifies |
 |---|---|---:|---|
 | Analytics and domain helpers | `server/src/__tests__/analyticsCalculator.test.ts` | 18 | `computeMedian`, `computePercentile`, `roundTo`, repository slug/URL parsing, tag-stream parsing, bot detection, revert heuristics and linked `#PR` extraction, closed-unmerged PR exclusion, the 5-PR sample guard, bot exclusion toggles, monorepo tag grouping, single/zero release guards, the 15-PR enrichment cap, objective `pass`/`breach` states, unavailable Production Stability metrics, p90 cycle time, rejection rate, rapid `≤24h` releases, review rigor, release evidence intervals, prior-window momentum deltas, and strict `>50%` integer bus factor. |
-| API and persistence integration | `server/src/__tests__/api.integration.test.ts` | 6 | Health and rate-limit responses; Zod `400` validation and malformed IDs; `404` and JSON `404` for unknown API routes; repository registration, idempotent sync with `ETag` `304` responses, 15-PR enrichment cap, objective and annotation CRUD, cascade delete across all collections; lazy per-tab intel refresh and fork `N/A (Fork)` handling; partial enrichment rate-limit isolation; quota-truncated pagination preserving the previous ETag and backfilling on retry; production static SPA serving. |
+| API and persistence integration | `server/src/__tests__/api.integration.test.ts` | 7 | Health and rate-limit responses; Zod `400` validation and malformed IDs; `404` and JSON `404` for unknown API routes; repository registration, idempotent sync with `ETag` `304` responses, 15-PR enrichment cap, objective and annotation CRUD, cascade delete across all collections; lazy per-tab intel refresh and fork `N/A (Fork)` handling; partial enrichment rate-limit isolation; quota-truncated pagination preserving the previous ETag and backfilling on retry; production static SPA serving; AWS Lambda HTTP endpoint binding and database-readiness middleware behavior. |
 | Preseeded snapshots | `server/src/__tests__/seed.test.ts` | 1 | Double-runs the seeder against all eight collections and asserts exact idempotent counts for `vitejs/vite`, `gelenmedya/rustyfiles`, and `nvdriver/nvdriver`, then computes analytics through the API. |
 | React workspace flow | `client/src/__tests__/App.test.tsx` | 1 | Renders the comparison view, quick-fill and sorting, `WorkspaceTickerHeader` footprint and filters, all six workspace tabs, chart switcher modes, p90 cycle time and rejection rate, unavailable telemetry labels, URL window persistence, `<dialog>` overlays, evidence drawer filtering, objective creation/deletion, and release annotation submission. |
 
@@ -45,7 +45,8 @@ The client test file also has a setup file (`client/src/__tests__/setup.ts`) tha
 - **Sync recovery cases** cover:
   - second sync returning `304 Not Modified` for unchanged PRs and releases;
   - enrichment failing mid-batch without rolling back base PRs or releases;
-  - a multi-page PR response stopped by the remaining-quota guard, asserting `syncStatus: "partial"`, `pullRequestsPaginationComplete: false`, a retained `null` ETag, 100 stored rows, then a retry that stores 102 rows and saves the complete ETag.
+  - a multi-page PR response stopped by the remaining-quota guard, asserting `syncStatus: "partial"`, `pullRequestsPaginationComplete: false`, a retained `null` ETag, 100 stored rows, then a retry that stores 102 rows and saves the complete ETag;
+  - `parseHttpListenTarget()` for omitted, host:port, IPv6 bracket, and invalid `AWS_LAMBDA_HTTP_ENDPOINT` values, plus `ensureDatabaseConnection` middleware for `/health` and data routes when MongoDB is unreachable.
 - **Seed test** reads the checked-in `server/src/seeds/preseededSnapshots.json` bundle, so it validates the shipped offline demo data rather than calling GitHub.
 
 ### Client isolation

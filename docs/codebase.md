@@ -81,16 +81,17 @@ flowchart LR
 
 ### Server bootstrap
 
-`server/src/index.ts` calls `loadEnv()`, connects Mongoose, resolves `client/dist` as the static directory when `NODE_ENV=production` or `SERVE_STATIC=true`, builds the services, and calls `createApp()`. `SIGINT` and `SIGTERM` close the HTTP server and disconnect Mongoose.
+`server/src/index.ts` calls `loadEnv()`, resolves `client/dist` as the static directory when `NODE_ENV=production` or `SERVE_STATIC=true`, builds the services, and calls `createApp()`. In the normal process it connects Mongoose before listening. When `AWS_LAMBDA_HTTP_ENDPOINT` is set, it parses host/port with `parseHttpListenTarget()` and binds HTTP first to meet Lambda Web Adapter init limits, while connecting lazily in the background and awaiting readiness on API requests through `ensureDatabaseConnection`. `SIGINT` and `SIGTERM` close the HTTP server and disconnect Mongoose.
 
-`createApp()` in `server/src/app.ts` accepts optional `clientOrigin`, `staticDir`, and service overrides. The overrides are how tests inject a mock GitHub adapter without touching real network calls. Middleware order matters:
+`createApp()` in `server/src/app.ts` accepts optional `clientOrigin`, `staticDir`, service overrides, and `ensureDatabaseConnection`. The service overrides are how tests inject a mock GitHub adapter without touching real network calls. Middleware order matters:
 
 1. `trust proxy` and Helmet CSP. `connect-src` is limited to configured client origins.
 2. CORS callback. Requests with no `Origin`, same-host origins, `*`, or an allowlisted origin pass. Others fail through the error handler.
 3. `express.json({ limit: '1mb' })`.
-4. `/api/v1` router, then `/api` JSON `404` handler so unknown API paths never fall through to the SPA.
-5. Static files and `index.html` SPA fallback when `staticDir` contains `index.html`.
-6. General `404` and centralized error handler.
+4. Optional database-readiness middleware when `ensureDatabaseConnection` is supplied: `/rate-limit` skips it, `/health` races it against a 2.5-second timeout so readiness can report a disconnected database, and other `/api/v1` routes await it and pass failures to the error handler.
+5. `/api/v1` router, then `/api` JSON `404` handler so unknown API paths never fall through to the SPA.
+6. Static files and `index.html` SPA fallback when `staticDir` contains `index.html`.
+7. General `404` and centralized error handler.
 
 Environment loading in `server/src/config/env.ts` reads `server/.env`, then the root `.env` if present, then `process.env`, and validates with Zod. Defaults are port `5000`, `mongodb://127.0.0.1:27017/shiptrace`, `http://localhost:5173`, empty `GITHUB_TOKEN`, `development`, and `SERVE_STATIC=false`.
 

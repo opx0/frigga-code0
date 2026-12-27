@@ -13,6 +13,7 @@ interface CreateAppOptions {
   staticDir?: string;
   githubAdapter?: GitHubAdapterService;
   workspaceService?: WorkspaceCrudService;
+  ensureDatabaseConnection?: () => Promise<unknown>;
 }
 
 export function createApp(options?: CreateAppOptions): Express {
@@ -66,6 +67,26 @@ export function createApp(options?: CreateAppOptions): Express {
   );
 
   app.use(express.json({ limit: '1mb' }));
+
+  if (options?.ensureDatabaseConnection) {
+    const ensureDb = options.ensureDatabaseConnection;
+    app.use('/api/v1', (req, _res, next) => {
+      if (req.path === '/rate-limit') {
+        next();
+        return;
+      }
+      if (req.path === '/health') {
+        void Promise.race([
+          ensureDb().catch(() => undefined),
+          new Promise<void>((resolve) => {
+            setTimeout(resolve, 2500);
+          }),
+        ]).then(() => next());
+        return;
+      }
+      void ensureDb().then(() => next(), next);
+    });
+  }
 
   app.use(
     '/api/v1',

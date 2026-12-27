@@ -30,3 +30,29 @@ type AppEnv = z.infer<typeof envSchema>;
 export function loadEnv(): AppEnv {
   return envSchema.parse(process.env);
 }
+
+export function parseHttpListenTarget(
+  endpoint: string | undefined,
+  fallbackPort: number,
+): { host?: string; port: number } {
+  const trimmed = endpoint?.trim();
+  if (!trimmed) {
+    return { port: fallbackPort };
+  }
+
+  const lastColon = trimmed.lastIndexOf(':');
+  if (lastColon <= 0 || lastColon === trimmed.length - 1) {
+    return { port: fallbackPort };
+  }
+
+  const rawHost = trimmed.slice(0, lastColon).replace(/^\[|\]$/g, '').trim();
+  const parsedPort = Number(trimmed.slice(lastColon + 1));
+  if (!Number.isInteger(parsedPort) || parsedPort <= 0 || parsedPort > 65535) {
+    return { port: fallbackPort };
+  }
+
+  return {
+    host: rawHost || undefined,
+    port: parsedPort,
+  };
+}
