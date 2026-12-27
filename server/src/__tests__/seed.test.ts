@@ -63,7 +63,7 @@ describe('Preseeded Snapshots Seeder', () => {
     expect(expectedCounts).toEqual({
       repos: 3,
       prs: 600,
-      releases: 182,
+      releases: 183,
       enrichments: 45,
       objectives: 6,
       intel: 3,
@@ -108,6 +108,8 @@ describe('Preseeded Snapshots Seeder', () => {
       );
       expect(analyticsRes.status).toBe(200);
       expect(analyticsRes.body.data.metrics.medianPrCycleTimeHours.status).toBe('ok');
+      expect(analyticsRes.body.data.metrics.selfMergedPrRatePct.status).toBe('ok');
+      expect(analyticsRes.body.data.metrics.uncommentedMergeRatePct.status).toBe('ok');
       expect(analyticsRes.body.data.metrics.deploymentReworkRate.status).toBe('unavailable');
     }
   });

@@ -117,8 +117,8 @@ export function VerificationTab({
         </div>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <section aria-label="GitHub Actions workflows and runs" className="sp-card p-5">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <section aria-label="GitHub Actions workflows and runs" className="sp-card min-w-0 p-5">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2">
               <PlayCircleIcon size={17} className="text-[var(--sp-accent)]" aria-hidden="true" />
@@ -254,8 +254,8 @@ export function VerificationTab({
           )}
         </section>
 
-        <div className="space-y-4">
-          <section aria-label="Sampled PR head-commit check runs" className="sp-card p-5">
+        <div className="min-w-0 space-y-4">
+          <section aria-label="Sampled PR head-commit check runs" className="sp-card min-w-0 p-5">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <h3 className="font-display text-sm font-bold text-[var(--sp-text)]">
@@ -354,24 +354,21 @@ export function VerificationTab({
                       key: 'self-merged',
                       label: 'Sampled Self-Merged PR Rate',
                       metric: m.selfMergedPrRatePct,
-                      fallbackBoundary:
-                        'Share of sampled merged PRs where authorLogin matches mergedByLogin.',
                     },
                     {
                       key: 'zero-comment',
                       label: 'Zero-Comment Sampled Merges',
                       metric: m.uncommentedMergeRatePct,
-                      fallbackBoundary:
-                        'Share of sampled merged PRs merged with zero issue comments and zero inline review comments.',
                     },
                   ] as const
                 ).map((item) => {
                   const metric = item.metric;
                   const hasSample =
-                    Boolean(metric) &&
-                    metric?.status !== 'no_data' &&
-                    metric?.status !== 'unavailable';
-                  const canTrace = Boolean(metric) && (metric?.evidenceIds.length ?? 0) > 0;
+                    metric.status !== 'no_data' && metric.status !== 'unavailable';
+                  const canTrace =
+                    hasSample &&
+                    metric.evidenceType !== 'none' &&
+                    metric.evidenceIds.length > 0;
 
                   return (
                     <div
@@ -384,13 +381,10 @@ export function VerificationTab({
                         </span>
                         <ProvenanceBadge
                           iconOnly
-                          provenance={metric?.provenance ?? 'Observed (Sampled)'}
-                          dataSource={
-                            metric?.dataSource ??
-                            'Individual PR detail enrichment capped at latest 15 merged PRs'
-                          }
-                          boundaryDefinition={metric?.boundaryDefinition ?? item.fallbackBoundary}
-                          sampleSize={metric?.sampleSize}
+                          provenance={metric.provenance}
+                          dataSource={metric.dataSource}
+                          boundaryDefinition={metric.boundaryDefinition}
+                          sampleSize={metric.sampleSize}
                           labelContext={item.label}
                         />
                       </div>
@@ -399,17 +393,17 @@ export function VerificationTab({
                         className={`mt-1.5 tabular-nums ${
                           hasSample
                             ? 'font-display text-xl font-extrabold text-[var(--sp-text)]'
-                            : 'font-mono text-xs font-semibold text-[var(--sp-text-muted)]'
+                            : 'text-xs font-medium leading-snug text-[var(--sp-text-muted)]'
                         }`}
                       >
-                        {hasSample && metric ? metric.displayValue : 'Sync to sample'}
+                        {hasSample
+                          ? metric.displayValue
+                          : (metric.statusReason ?? metric.displayValue)}
                       </p>
 
                       <div className="mt-2 flex items-center justify-between gap-2 text-[10.5px] text-[var(--sp-text-faint)] tabular-nums">
-                        <span>
-                          {hasSample && metric ? `n = ${metric.sampleSize}` : 'Awaiting PR sample'}
-                        </span>
-                        {canTrace && metric ? (
+                        <span>{hasSample ? `n = ${metric.sampleSize}` : 'No PR sample'}</span>
+                        {canTrace ? (
                           <button
                             type="button"
                             onClick={() =>

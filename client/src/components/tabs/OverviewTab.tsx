@@ -13,7 +13,11 @@ import {
   XIcon,
 } from '../icons.ts';
 import { useId, useRef, useState } from 'react';
-import { formatDateShort, formatDaysAgo } from '../../lib/format.ts';
+import {
+  buildReleaseEvidenceSelection,
+  buildScatterPrEvidenceSelection,
+  formatDaysAgo,
+} from '../../lib/format.ts';
 import { useModalDialog } from '../../lib/webPlatform.ts';
 import type {
   EvidenceSelection,
@@ -24,6 +28,7 @@ import type {
 import { ChangePhysicsScatter } from '../ChangePhysicsScatter.tsx';
 import { CommitParticipationChart } from '../CommitParticipationChart.tsx';
 import { CreateObjectiveForm } from '../CreateObjectiveForm.tsx';
+import { MomentumBadge } from '../MomentumBadge.tsx';
 import { ProvenanceBadge } from '../ProvenanceBadge.tsx';
 import { PrSizeBucketsList } from '../PrSizeBucketsList.tsx';
 import { WorkspaceVelocityChart } from '../WorkspaceVelocityChart.tsx';
@@ -56,17 +61,6 @@ function KpiCell({
 }) {
   const canInspect =
     Boolean(onInspect) && metric.evidenceType !== 'none' && metric.evidenceIds.length > 0;
-  const showMomentum =
-    Boolean(momentum) &&
-    momentum?.direction !== 'insufficient' &&
-    momentum?.percentDelta !== null;
-
-  const momentumTone =
-    momentum?.direction === 'improved'
-      ? 'sp-tone-emerald'
-      : momentum?.direction === 'regressed'
-        ? 'sp-tone-rose'
-        : 'border-[var(--sp-border)] bg-[var(--sp-surface-muted)] text-[var(--sp-text-muted)]';
 
   return (
     <div className="flex min-w-0 flex-col justify-between bg-[var(--sp-surface)] p-4">
@@ -93,14 +87,10 @@ function KpiCell({
         ) : null}
       </div>
 
-      {showMomentum && momentum && momentum.percentDelta !== null ? (
+      {momentum &&
+      (momentum.direction !== 'insufficient' || metric.status === 'ok') ? (
         <div className="mt-1.5">
-          <span
-            className={`inline-flex items-center rounded-full border px-2 py-0.5 font-mono text-[10.5px] font-semibold tabular-nums ${momentumTone}`}
-          >
-            {momentum.percentDelta > 0 ? '+' : ''}
-            {momentum.percentDelta}% {momentum.windowLabel}
-          </span>
+          <MomentumBadge momentum={momentum} metricStatus={metric.status} showInsufficient />
         </div>
       ) : null}
 
@@ -181,7 +171,7 @@ export function OverviewTab({
             label="Median PR Cycle Time"
             value={m.medianPrCycleTimeHours.displayValue}
             metric={m.medianPrCycleTimeHours}
-            momentum={data.distributions.momentum?.cycleTime}
+            momentum={data.distributions.momentum.cycleTime}
             onInspect={() =>
               onInspectEvidence({
                 title: m.medianPrCycleTimeHours.label,
@@ -196,7 +186,7 @@ export function OverviewTab({
             label="Merged PR Throughput"
             value={m.mergedPrThroughputPerWeek.displayValue}
             metric={m.mergedPrThroughputPerWeek}
-            momentum={data.distributions.momentum?.throughput}
+            momentum={data.distributions.momentum.throughput}
             onInspect={() =>
               onInspectEvidence({
                 title: m.mergedPrThroughputPerWeek.label,
@@ -211,7 +201,7 @@ export function OverviewTab({
             label={`Release Cadence (${streamLabel})`}
             value={m.releaseIntervalDays.displayValue}
             metric={m.releaseIntervalDays}
-            momentum={data.distributions.momentum?.releaseInterval}
+            momentum={data.distributions.momentum.releaseInterval}
             onInspect={() =>
               onInspectEvidence({
                 title: m.releaseIntervalDays.label,
@@ -240,8 +230,8 @@ export function OverviewTab({
         </div>
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-[1.85fr_1fr] lg:items-start">
-        <section aria-label="Primary repository trend chart" className="sp-card p-5">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.85fr_1fr] lg:items-start">
+        <section aria-label="Primary repository trend chart" className="sp-card min-w-0 p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="font-display text-base font-bold tracking-[-0.02em] text-[var(--sp-text)]">
@@ -308,13 +298,7 @@ export function OverviewTab({
             <ChangePhysicsScatter
               pullRequests={data.evidence.pullRequests}
               onSelectPr={(pr) =>
-                onInspectEvidence({
-                  title: `PR #${pr.number}: ${pr.title}`,
-                  subtitle: `${m.medianPrSizeLines.provenance} · ${pr.enrichment?.totalLines ?? 0} lines · ${pr.cycleTimeHours ?? 'n/a'}h cycle`,
-                  metric: m.medianPrSizeLines,
-                  evidenceType: 'pull_requests',
-                  evidenceIds: [pr.number],
-                })
+                onInspectEvidence(buildScatterPrEvidenceSelection(pr, m.medianPrSizeLines))
               }
             />
           ) : null}
@@ -357,13 +341,9 @@ export function OverviewTab({
                         key={rel.githubReleaseId}
                         type="button"
                         onClick={() =>
-                          onInspectEvidence({
-                            title: `Release ${rel.tagName}`,
-                            subtitle: `${rel.tagStream} · published ${formatDateShort(rel.publishedAtGh)}`,
-                            metric: m.releaseIntervalDays,
-                            evidenceType: 'releases',
-                            evidenceIds: [rel.githubReleaseId],
-                          })
+                          onInspectEvidence(
+                            buildReleaseEvidenceSelection(rel, m.releaseIntervalDays),
+                          )
                         }
                         className="relative flex w-full items-center justify-between gap-3 overflow-hidden rounded-xl border border-[var(--sp-border)] bg-[var(--sp-surface-muted)]/35 px-3.5 py-2 text-left text-xs transition-colors hover:border-[var(--sp-accent)]"
                       >
@@ -394,7 +374,7 @@ export function OverviewTab({
 
         <aside
           aria-label="Health and risk snapshot"
-          className="sp-card divide-y divide-[var(--sp-border-rule)]"
+          className="sp-card min-w-0 divide-y divide-[var(--sp-border-rule)]"
         >
           <div className="p-4">
             <div className="flex items-center justify-between gap-2">

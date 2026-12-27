@@ -172,13 +172,13 @@ export function WorkspaceTickerHeader({
   const hasFootprint =
     repo.starsCount !== null && repo.starsCount !== undefined && languages.length > 0;
 
-  const windowPrBusFactor = data.distributions.busFactor?.windowPrBusFactor ?? null;
+  const windowPrBusFactor = data.distributions.busFactor.windowPrBusFactor;
   const missingSecurityMd =
     data.extendedIntel?.verification?.communityProfile.status === 'available' &&
     !data.extendedIntel.verification.communityProfile.files?.security;
   const selfMergedMetric = data.metrics.selfMergedPrRatePct;
   const showSelfMergedSignal =
-    selfMergedMetric?.status === 'ok' && (selfMergedMetric.value ?? 0) >= 50;
+    selfMergedMetric.status === 'ok' && (selfMergedMetric.value ?? 0) >= 50;
 
   return (
     <section
@@ -258,7 +258,7 @@ export function WorkspaceTickerHeader({
                 <button
                   type="button"
                   onClick={() => onSelectTab('contributors')}
-                  aria-label={`Bus Factor: ${windowPrBusFactor} — inspect contributors`}
+                  aria-label={`Bus Factor: ${windowPrBusFactor}, inspect contributors`}
                   className={`inline-flex min-h-6 min-w-6 cursor-pointer items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tabular-nums transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sp-accent)] ${
                     windowPrBusFactor === 1 ? 'sp-tone-amber' : 'sp-tone-emerald'
                   }`}
@@ -272,7 +272,7 @@ export function WorkspaceTickerHeader({
                 <button
                   type="button"
                   onClick={() => onSelectTab('verification')}
-                  aria-label="No SECURITY.md — inspect repository hygiene"
+                  aria-label="No SECURITY.md, inspect repository hygiene"
                   className="sp-tone-amber inline-flex min-h-6 min-w-6 cursor-pointer items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sp-accent)]"
                 >
                   <ShieldWarningIcon size={11} weight="fill" aria-hidden="true" />
@@ -280,11 +280,11 @@ export function WorkspaceTickerHeader({
                 </button>
               ) : null}
 
-              {showSelfMergedSignal && selfMergedMetric ? (
+              {showSelfMergedSignal ? (
                 <button
                   type="button"
                   onClick={() => onSelectTab('verification')}
-                  aria-label={`${selfMergedMetric.displayValue} Self-Merged — inspect review rigor`}
+                  aria-label={`${selfMergedMetric.displayValue} Self-Merged, inspect review rigor`}
                   className="inline-flex min-h-6 min-w-6 cursor-pointer items-center gap-1 rounded-full border border-[var(--sp-border-control)] bg-[var(--sp-surface-muted)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--sp-text-silver)] tabular-nums transition-colors hover:border-[var(--sp-border-strong)] hover:text-[var(--sp-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sp-accent)]"
                 >
                   <GitMergeIcon size={11} weight="bold" aria-hidden="true" />

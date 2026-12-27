@@ -159,7 +159,8 @@ export function ChangePhysicsScatter({
         </span>
       </div>
 
-      <div className="relative pl-11 pb-6">
+      <div className="overflow-x-auto pb-1">
+        <div className="relative min-w-[22rem] pl-11 pb-6">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute top-0 bottom-6 left-0 w-10 font-mono text-[10.5px] text-[var(--sp-text-faint)] tabular-nums"
@@ -318,7 +319,7 @@ export function ChangePhysicsScatter({
                 onMouseEnter={() => setHoveredPrNumber(pr.number)}
                 onFocus={() => setHoveredPrNumber(pr.number)}
                 onClick={() => onSelectPr(pr)}
-                aria-label={`PR #${pr.number}: ${pr.title} — ${pr.enrichment.totalLines} lines changed, ${pr.cycleTimeHours}h cycle, CI ${pr.enrichment.ciStatus}${pr.isRevertHeuristic ? ', revert heuristic' : ''}`}
+                aria-label={`PR #${pr.number}: ${pr.title}, ${pr.enrichment.totalLines} lines changed, ${pr.cycleTimeHours}h cycle, CI ${pr.enrichment.ciStatus}${pr.isRevertHeuristic ? ', revert heuristic' : ''}`}
                 className={`group absolute flex min-h-6 min-w-6 -translate-x-1/2 translate-y-1/2 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sp-accent)] ${
                   isSelected ? 'z-20' : 'z-10'
                 }`}
@@ -362,6 +363,7 @@ export function ChangePhysicsScatter({
           <span className="absolute top-1 right-0 text-[10px] text-[var(--sp-text-muted)]">
             lines
           </span>
+        </div>
         </div>
       </div>
 

@@ -407,8 +407,8 @@ export interface RepositoryAnalyticsResult {
     revertHeuristicPrs: ProvenancedMetric<number | null>;
     correctiveAnnotatedReleases: ProvenancedMetric<number | null>;
     ciPassRatePct: ProvenancedMetric<number | null>;
-    selfMergedPrRatePct?: ProvenancedMetric<number | null>;
-    uncommentedMergeRatePct?: ProvenancedMetric<number | null>;
+    selfMergedPrRatePct: ProvenancedMetric<number | null>;
+    uncommentedMergeRatePct: ProvenancedMetric<number | null>;
     releaseDocumentationRatePct: ProvenancedMetric<number | null>;
     topContributorSharePct: ProvenancedMetric<number | null>;
     deploymentReworkRate: ProvenancedMetric<null>;
@@ -423,12 +423,12 @@ export interface RepositoryAnalyticsResult {
     activePrAuthors: ActivePrAuthorSummary[];
     botPrSharePct: number | null;
     latestReleaseSummary: LatestReleaseSummary | null;
-    momentum?: {
+    momentum: {
       cycleTime: MomentumDelta | null;
       throughput: MomentumDelta | null;
       releaseInterval: MomentumDelta | null;
     };
-    busFactor?: BusFactorSummary;
+    busFactor: BusFactorSummary;
   };
   objectives: EvaluatedObjective[];
   evidence: {
@@ -444,10 +444,13 @@ export interface RepositoryListItem {
   repository: RepositoryRecord;
   summary: Pick<
     RepositoryAnalyticsResult,
-    'counts' | 'metrics' | 'objectives' | 'availableTagStreams' | 'windowAnchoredAt'
-  > & {
-    distributions?: RepositoryAnalyticsResult['distributions'];
-  };
+    | 'counts'
+    | 'metrics'
+    | 'objectives'
+    | 'availableTagStreams'
+    | 'windowAnchoredAt'
+    | 'distributions'
+  >;
 }
 
 export interface SyncSummary {

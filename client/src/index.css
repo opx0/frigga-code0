@@ -209,7 +209,8 @@
 
   .sp-segmented {
     display: inline-flex;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
+    max-inline-size: 100%;
     align-items: center;
     gap: 0.125rem;
     padding: 0.1875rem;
