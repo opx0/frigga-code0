@@ -100,6 +100,8 @@ Use a MongoDB Atlas cluster or another persistent MongoDB service because dyno f
 
 When the environment provides `AWS_LAMBDA_HTTP_ENDPOINT` (for example `0.0.0.0:8080`), `server/src/index.ts` binds HTTP immediately to that host and port instead of blocking the container init on MongoDB. Route middleware on `/api/v1` ensures the MongoDB connection before data handlers run and returns errors through the JSON envelope. `GET /api/v1/health` waits at most 2.5 seconds for the driver and otherwise reports the current `database`/`status` values so the probe still responds quickly.
 
+The live deployment runs the client at `https://frigga.opxz.dev` (AWS Amplify, `ap-south-1`) built with `VITE_API_BASE_URL=https://g7ltn9zp79lrvs2b.67f.lambda-web.ap-south-1.on.aws/api/v1`, backed by AWS Lambda Web Functions (`shiptrace-api`, `ap-south-1`) with MongoDB Atlas and `GITHUB_TOKEN`.
+
 ## Request path and network controls
 
 - `app.set('trust proxy', 1)` trusts one reverse proxy hop for hosted platforms.
@@ -128,7 +130,7 @@ The workflow does not deploy automatically. Deployment is manual through the cho
 
 ## Operational limits
 
-- No hosted production instance is checked into or claimed by this repository; local screenshots in the README are the submission demonstration.
+- The hosted demo (`https://frigga.opxz.dev` and `https://g7ltn9zp79lrvs2b.67f.lambda-web.ap-south-1.on.aws/api/v1`) runs on AWS Amplify and AWS Lambda Web Functions (`ap-south-1`); no Terraform or CloudFormation files are checked into the repo.
 - No Dockerfile, Kubernetes manifests, Terraform, background worker, or cron job is included.
 - Sync runs inside the HTTP request that registers or refreshes a repository. Long repositories and low GitHub quotas can make that request slow or partial, so clients should show the returned `syncStatus` and retry later.
 - Without `GITHUB_TOKEN`, GitHub allows 60 requests per hour per IP. Base PR sync stops at 2 pages (200 PRs) and releases at 1 page (100 releases); truncated syncs are marked `partial` and keep the previous ETag so the next sync can backfill. Enrichment covers only the latest 15 merged PRs.
