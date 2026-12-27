@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="900" viewBox="0 0 1240 900" role="img" aria-labelledby="archTitle archDesc" font-family="Manrope, 'Segoe UI', Arial, sans-serif">
+  <title id="archTitle">ShipTrace system architecture</title>
+  <desc id="archDesc">React client calls the Express API boundary, which orchestrates WorkspaceCrudService, the pure AnalyticsCalculatorService and GitHubAdapterService, with MongoDB holding eight collections and GitHub REST accessed through conditional ETag requests.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0d6b45"/>
+    </marker>
+  </defs>
+
+  <rect width="1240" height="900" fill="#f4f6f3"/>
+
+  <text x="40" y="44" font-size="26" font-weight="700" fill="#0e1a14">ShipTrace — system architecture</text>
+  <text x="40" y="68" font-size="13" fill="#4d5f56">MERN monorepo · React 19 + Vite · Express + Zod · MongoDB 7 · pure analytics core · 16 REST endpoints · 8 collections</text>
+
+  <!-- Row 1: client / API / GitHub -->
+  <rect x="40" y="92" width="340" height="128" rx="14" fill="#ffffff" stroke="#cbd8cf"/>
+  <rect x="40" y="92" width="6" height="128" rx="3" fill="#0d6b45"/>
+  <text x="62" y="119" font-size="16" font-weight="700" fill="#0e1a14">React 19 client</text>
+  <text x="62" y="137" font-size="11.5" fill="#4d5f56">client/ · Vite + Tailwind v4 + React Query</text>
+  <text x="62" y="159" font-size="12.5" fill="#24342b">• Profile Comparison → Repository Workspace</text>
+  <text x="62" y="177" font-size="12.5" fill="#24342b">• Typed API client + URL-persisted filters</text>
+  <text x="62" y="195" font-size="12.5" fill="#24342b">• Native dialog + popover hints (polyfilled)</text>
+  <text x="62" y="213" font-size="12.5" fill="#24342b">• Evidence Drilldown drawer + annotation forms</text>
+
+  <rect x="450" y="92" width="340" height="128" rx="14" fill="#ffffff" stroke="#cbd8cf"/>
+  <rect x="450" y="92" width="6" height="128" rx="3" fill="#0d6b45"/>
+  <text x="472" y="119" font-size="16" font-weight="700" fill="#0e1a14">Express 4 HTTP boundary</text>
+  <text x="472" y="137" font-size="11.5" fill="#4d5f56">server/ · routes under /api/v1</text>
+  <text x="472" y="159" font-size="12.5" fill="#24342b">• helmet CSP · CORS allowlist · 1 MB JSON</text>
+  <text x="472" y="177" font-size="12.5" fill="#24342b">• asyncHandler + Zod request schemas</text>
+  <text x="472" y="195" font-size="12.5" fill="#24342b">• errorHandler → { ok, error } envelope</text>
+  <text x="472" y="213" font-size="12.5" fill="#24342b">• Static SPA fallback + JSON 404 for /api</text>
+
+  <rect x="860" y="92" width="340" height="128" rx="14" fill="#fdf9ea" stroke="#dccf9b"/>
+  <rect x="860" y="92" width="6" height="128" rx="3" fill="#8a6d1f"/>
+  <text x="882" y="119" font-size="16" font-weight="700" fill="#0e1a14">GitHub REST API</text>
+  <text x="882" y="137" font-size="11.5" fill="#6f5f2f">api.github.com · version 2022-11-28</text>
+  <text x="882" y="159" font-size="12.5" fill="#3d351d">• ETag If-None-Match → HTTP 304</text>
+  <text x="882" y="177" font-size="12.5" fill="#3d351d">• 60 req/hr unauthenticated · 5,000 with PAT</text>
+  <text x="882" y="195" font-size="12.5" fill="#3d351d">• x-ratelimit-* headers parsed per response</text>
+  <text x="882" y="213" font-size="12.5" fill="#3d351d">• 404 / 403 / 429 mapped to typed AppError</text>
+
+  <line x1="380" y1="156" x2="442" y2="156" stroke="#0d6b45" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="412" y="146" text-anchor="middle" font-size="10.5" fill="#0d6b45" font-weight="600">HTTPS JSON</text>
+
+  <line x1="620" y1="220" x2="620" y2="282" stroke="#0d6b45" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="632" y="252" font-size="10.5" fill="#0d6b45" font-weight="600">Zod-validated handlers</text>
+
+  <!-- Row 2: services -->
+  <rect x="40" y="290" width="350" height="146" rx="14" fill="#eef6ee" stroke="#b7d3bf"/>
+  <rect x="40" y="290" width="6" height="146" rx="3" fill="#0d6b45"/>
+  <text x="62" y="318" font-size="15.5" font-weight="700" fill="#0e1a14">AnalyticsCalculatorService</text>
+  <text x="62" y="336" font-size="11.5" fill="#0d6b45">pure static · zero DB / network I/O</text>
+  <text x="62" y="360" font-size="12.5" fill="#24342b">• referenceDate + snapshot window anchoring</text>
+  <text x="62" y="379" font-size="12.5" fill="#24342b">• medians · p90 · tag streams · size buckets</text>
+  <text x="62" y="398" font-size="12.5" fill="#24342b">• MIN_PR_SAMPLE_SIZE = 5 · MAX_ENRICHED_PRS = 15</text>
+  <text x="62" y="417" font-size="12.5" fill="#24342b">• provenance, sample size &amp; evidence IDs per metric</text>
+
+  <rect x="445" y="290" width="350" height="146" rx="14" fill="#ffffff" stroke="#cbd8cf"/>
+  <rect x="445" y="290" width="6" height="146" rx="3" fill="#0d6b45"/>
+  <text x="467" y="318" font-size="15.5" font-weight="700" fill="#0e1a14">WorkspaceCrudService</text>
+  <text x="467" y="336" font-size="11.5" fill="#4d5f56">orchestration · MongoDB + GitHub adapter</text>
+  <text x="467" y="360" font-size="12.5" fill="#24342b">• register · sync · analytics · CRUD · cascade delete</text>
+  <text x="467" y="379" font-size="12.5" fill="#24342b">• bulkWrite upserts · partial / rate_limited states</text>
+  <text x="467" y="398" font-size="12.5" fill="#24342b">• 15-minute per-section intel cache · sync snapshots</text>
+  <text x="467" y="417" font-size="12.5" fill="#24342b">• release annotations isolated from GitHub syncs</text>
+
+  <rect x="850" y="290" width="350" height="146" rx="14" fill="#ffffff" stroke="#cbd8cf"/>
+  <rect x="850" y="290" width="6" height="146" rx="3" fill="#0d6b45"/>
+  <text x="872" y="318" font-size="15.5" font-weight="700" fill="#0e1a14">GitHubAdapterService</text>
+  <text x="872" y="336" font-size="11.5" fill="#4d5f56">external I/O · injectable fetchImpl for tests</text>
+  <text x="872" y="360" font-size="12.5" fill="#24342b">• paginated PR / release sync via Link headers</text>
+  <text x="872" y="379" font-size="12.5" fill="#24342b">• conditional ETag store + 304 short-circuit</text>
+  <text x="872" y="398" font-size="12.5" fill="#24342b">• bounded enrichment: diff stats + check runs</text>
+  <text x="872" y="417" font-size="12.5" fill="#24342b">• open PR · verification · contributors / issues intel</text>
+
+  <!-- Service arrows -->
+  <line x1="445" y1="362" x2="398" y2="362" stroke="#0d6b45" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="421" y="352" text-anchor="middle" font-size="10" fill="#0d6b45" font-weight="600">calls</text>
+  <line x1="795" y1="362" x2="842" y2="362" stroke="#0d6b45" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="818" y="352" text-anchor="middle" font-size="10" fill="#0d6b45" font-weight="600">uses</text>
+  <line x1="1025" y1="290" x2="1025" y2="228" stroke="#8a6d1f" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="1037" y="249" font-size="10.5" fill="#8a6d1f" font-weight="600">If-None-Match</text>
+  <text x="1037" y="264" font-size="10.5" fill="#8a6d1f">ETag / 304 + rate limits</text>
+
+  <!-- Domain contracts -->
+  <rect x="40" y="474" width="350" height="94" rx="14" fill="#ffffff" stroke="#cbd8cf" stroke-dasharray="5 4"/>
+  <text x="62" y="500" font-size="14" font-weight="700" fill="#0e1a14">Domain contracts</text>
+  <text x="62" y="517" font-size="11" fill="#4d5f56">server/src/domain/ · types + pure parsers</text>
+  <text x="62" y="538" font-size="12" fill="#24342b">• provenance.ts · metric definitions &amp; boundaries</text>
+  <text x="62" y="555" font-size="12" fill="#24342b">• tagStream.ts + stats.ts · parsers &amp; statistics</text>
+  <line x1="215" y1="474" x2="215" y2="444" stroke="#0d6b45" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="225" y="459" font-size="10" fill="#0d6b45" font-weight="600">imports</text>
+
+  <!-- MongoDB -->
+  <line x1="620" y1="436" x2="620" y2="592" stroke="#0d6b45" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="632" y="514" font-size="10.5" fill="#0d6b45" font-weight="600">Mongoose models</text>
+  <text x="632" y="529" font-size="10.5" fill="#0d6b45">idempotent upserts</text>
+
+  <rect x="40" y="600" width="590" height="258" rx="14" fill="#ffffff" stroke="#cbd8cf"/>
+  <rect x="40" y="600" width="6" height="258" rx="3" fill="#0d6b45"/>
+  <text x="62" y="630" font-size="15.5" font-weight="700" fill="#0e1a14">MongoDB 7 — 8 collections</text>
+  <text x="62" y="648" font-size="11.5" fill="#4d5f56">Docker Compose locally or MongoDB Atlas · compound unique indexes · cascade deletes</text>
+
+  <g font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" fill="#0e1a14" text-anchor="middle">
+    <rect x="62" y="666" width="128" height="34" rx="7" fill="#eef6ee" stroke="#b7d3bf"/>
+    <text x="126" y="687">repositories</text>
+    <rect x="200" y="666" width="128" height="34" rx="7" fill="#eef6ee" stroke="#b7d3bf"/>
+    <text x="264" y="687">pull_requests</text>
+    <rect x="338" y="666" width="128" height="34" rx="7" fill="#eef6ee" stroke="#b7d3bf"/>
+    <text x="402" y="687">pr_enrichments</text>
+    <rect x="476" y="666" width="128" height="34" rx="7" fill="#eef6ee" stroke="#b7d3bf"/>
+    <text x="540" y="687">releases</text>
+
+    <rect x="62" y="710" width="128" height="34" rx="7" fill="#eef6ee" stroke="#b7d3bf"/>
+    <text x="126" y="731">release_annotations</text>
+    <rect x="200" y="710" width="128" height="34" rx="7" fill="#eef6ee" stroke="#b7d3bf"/>
+    <text x="264" y="731">delivery_objectives</text>
+    <rect x="338" y="710" width="128" height="34" rx="7" fill="#eef6ee" stroke="#b7d3bf"/>
+    <text x="402" y="731">repo_intels</text>
+    <rect x="476" y="710" width="128" height="34" rx="7" fill="#eef6ee" stroke="#b7d3bf"/>
+    <text x="540" y="731">sync_snapshots</text>
+  </g>
+
+  <g font-family="'JetBrains Mono', Consolas, monospace" font-size="10.5" fill="#4d5f56">
+    <text x="62" y="775">repositories.fullName · pull_requests(repositoryId, number)</text>
+    <text x="62" y="793">pr_enrichments(repositoryId, prNumber) · releases(repositoryId, githubReleaseId)</text>
+    <text x="62" y="811">release_annotations isolated from GitHub syncs · delivery_objectives(repositoryId, metricKey)</text>
+    <text x="62" y="829">repo_intels one per repository · sync_snapshots append-only (repositoryId, capturedAt)</text>
+  </g>
+
+  <!-- Delivery pipeline -->
+  <rect x="660" y="600" width="540" height="258" rx="14" fill="#ffffff" stroke="#cbd8cf"/>
+  <rect x="660" y="600" width="6" height="258" rx="3" fill="#0d6b45"/>
+  <text x="682" y="630" font-size="15.5" font-weight="700" fill="#0e1a14">Delivery &amp; reliability pipeline</text>
+
+  <text x="682" y="662" font-size="12.5" font-weight="700" fill="#0d6b45">GitHub Actions CI</text>
+  <text x="808" y="662" font-size="11" fill="#4d5f56">.github/workflows/ci.yml · Node 22</text>
+  <text x="682" y="681" font-size="11.5" fill="#24342b">server: npm ci → typecheck → build → vitest (16 tests)</text>
+  <text x="682" y="698" font-size="11.5" fill="#24342b">client: npm ci → typecheck → vitest (1 test) → vite build</text>
+
+  <text x="682" y="730" font-size="12.5" font-weight="700" fill="#0d6b45">Docker Compose</text>
+  <text x="792" y="730" font-size="11" fill="#4d5f56">docker-compose.yml</text>
+  <text x="682" y="749" font-size="11.5" fill="#24342b">mongo:7 · named volume · mongosh ping healthcheck (10s / 5s / 5)</text>
+
+  <text x="682" y="781" font-size="12.5" font-weight="700" fill="#0d6b45">Single-process production path</text>
+  <text x="902" y="781" font-size="11" fill="#4d5f56">Procfile · root package.json</text>
+  <text x="682" y="800" font-size="11.5" fill="#24342b">Procfile → node server/dist/index.js · graceful SIGINT / SIGTERM</text>
+  <text x="682" y="817" font-size="11.5" fill="#24342b">NODE_ENV=production serves client/dist + /api/v1 from one process</text>
+  <text x="682" y="834" font-size="11.5" fill="#24342b">heroku-postbuild: install, build, prune, copy seed JSON</text>
+</svg>
