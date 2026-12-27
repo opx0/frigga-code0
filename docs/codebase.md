@@ -215,6 +215,7 @@ No global state library is used. Server state is cached with TanStack Query; loc
 | `client/src/components/WorkspaceVelocityChart.tsx` | Weekly merged PR velocity chart with selectable ISO week columns that open evidence. |
 | `client/src/components/ReleaseShockwaveTimeline.tsx` | Tag-stream release timeline showing short follow-up intervals and annotation tags. |
 | `client/src/components/CommitParticipationChart.tsx` | 52-week owner vs community commit participation chart. |
+| `client/src/components/MomentumBadge.tsx` | Non-color prior-window momentum indicator badge. |
 | `client/src/components/CreateObjectiveForm.tsx` | Shared objective create/edit form. |
 | `client/src/components/PrSizeBucketsList.tsx`, `PaginationBar.tsx`, `ProvenanceBadge.tsx` | Shared display primitives used across tabs. |
 | `client/src/components/icons.ts` | Central Phosphor icon imports and `IconContext` defaults. |

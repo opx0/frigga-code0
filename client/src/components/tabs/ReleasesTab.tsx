@@ -15,7 +15,11 @@ import {
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import { ApiClientError, shipTraceApi } from '../../api/client.ts';
-import { formatDateShort, formatDaysAgo } from '../../lib/format.ts';
+import {
+  buildReleaseEvidenceSelection,
+  formatDateShort,
+  formatDaysAgo,
+} from '../../lib/format.ts';
 import { useModalDialog } from '../../lib/webPlatform.ts';
 import type {
   AnalyticsFilters,
@@ -335,9 +339,9 @@ export function ReleasesTab({
                 Release Cadence &amp; Shockwave Timeline
               </h2>
               <p className="mt-0.5 text-xs text-[var(--sp-text-muted)]">
-                Chronological stream tracks (oldest left to latest right). Rapid ≤24h follow-up
-                patches and corrective annotations highlight in amber/rose — select any node to
-                annotate.
+                Chronological stream tracks from oldest to latest. Rapid follow-up patches within
+                24 hours and corrective annotations stand out. Select any node to inspect release
+                evidence.
               </p>
             </div>
             <ProvenanceBadge
@@ -352,7 +356,9 @@ export function ReleasesTab({
           <ReleaseShockwaveTimeline
             releases={filteredReleases}
             tagStreams={data.distributions.tagStreams}
-            onSelectRelease={openAnnotateDrawer}
+            onSelectRelease={(rel) =>
+              onInspectEvidence(buildReleaseEvidenceSelection(rel, m.releaseIntervalDays))
+            }
           />
         </section>
       ) : null}

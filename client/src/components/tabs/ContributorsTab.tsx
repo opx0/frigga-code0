@@ -8,6 +8,7 @@ import {
 import { useEffect } from 'react';
 import type { RepositoryAnalyticsResult } from '../../types/api.ts';
 import { CommitParticipationChart } from '../CommitParticipationChart.tsx';
+import { ProvenanceBadge } from '../ProvenanceBadge.tsx';
 
 interface ContributorsTabProps {
   data: RepositoryAnalyticsResult;
@@ -28,7 +29,6 @@ export function ContributorsTab({
     }
   }, [intel, onRequestContributors]);
 
-  const activeWindowAuthors = data.distributions.activePrAuthors;
   const busFactor = data.distributions.busFactor;
   const participation = intel?.participation;
   const issues = intel?.issues;
@@ -69,8 +69,8 @@ export function ContributorsTab({
         </div>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <section aria-label="Bus factor and contributor share" className="sp-card p-5">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <section aria-label="Bus factor and contributor share" className="sp-card min-w-0 p-5">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2">
               <UsersThreeIcon size={17} className="text-[var(--sp-accent)]" aria-hidden="true" />
@@ -79,45 +79,75 @@ export function ContributorsTab({
               </h3>
             </div>
             <span className="rounded-full bg-[var(--sp-surface-muted)] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--sp-text-silver)] tabular-nums">
-              {activeWindowAuthors.length} active PR authors in window
+              {busFactor.windowActiveAuthorCount} active PR authors in window
             </span>
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-2.5">
+          <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
             <div className="rounded-xl border border-[var(--sp-border)] bg-[var(--sp-surface-muted)]/50 p-3">
-              <span className="text-[11px] font-semibold text-[var(--sp-text-muted)]">
-                Window PR Bus Factor (&gt;50%)
-              </span>
+              <div className="flex items-start justify-between gap-2">
+                <span className="text-[11px] font-semibold text-[var(--sp-text-muted)]">
+                  Window PR Bus Factor (&gt;50%)
+                </span>
+                <ProvenanceBadge
+                  iconOnly
+                  provenance="Observed"
+                  dataSource="Merged non-bot pull requests in the active analysis window"
+                  boundaryDefinition="Minimum number of PR authors needed to account for more than 50% of merged non-bot PRs in the active window."
+                  sampleSize={data.counts.mergedPullRequestsInWindow}
+                  labelContext="Window PR Bus Factor"
+                />
+              </div>
               <p
-                className={`font-display mt-1 text-xl font-extrabold tabular-nums ${
-                  busFactor?.windowPrBusFactor === 1
-                    ? 'text-[var(--sp-amber-fg)]'
-                    : 'text-[var(--sp-text)]'
+                className={`mt-1 tabular-nums ${
+                  busFactor.windowPrBusFactor !== null
+                    ? `font-display text-xl font-extrabold ${
+                        busFactor.windowPrBusFactor === 1
+                          ? 'text-[var(--sp-amber-fg)]'
+                          : 'text-[var(--sp-text)]'
+                      }`
+                    : 'text-xs font-semibold text-[var(--sp-text-muted)]'
                 }`}
               >
-                {busFactor?.windowPrBusFactor != null
+                {busFactor.windowPrBusFactor !== null
                   ? `${busFactor.windowPrBusFactor} ${busFactor.windowPrBusFactor === 1 ? 'author' : 'authors'}`
-                  : 'n/a'}
+                  : 'No merged PRs in window'}
               </p>
               <p className="mt-0.5 text-[10.5px] text-[var(--sp-text-muted)] tabular-nums">
-                Min authors accounting for &gt;50% merged PRs
+                {busFactor.top1AuthorLogin && busFactor.top1AuthorSharePct !== null
+                  ? `Top author: @${busFactor.top1AuthorLogin} (${busFactor.top1AuthorSharePct}%)`
+                  : 'Min authors accounting for >50% merged PRs'}
               </p>
             </div>
 
             <div className="rounded-xl border border-[var(--sp-border)] bg-[var(--sp-surface-muted)]/50 p-3">
-              <span className="text-[11px] font-semibold text-[var(--sp-text-muted)]">
-                Commit Bus Factor (&gt;50%)
-              </span>
+              <div className="flex items-start justify-between gap-2">
+                <span className="text-[11px] font-semibold text-[var(--sp-text-muted)]">
+                  Commit Bus Factor (&gt;50%)
+                </span>
+                <ProvenanceBadge
+                  iconOnly
+                  provenance="Observed (Sampled)"
+                  dataSource="GitHub /contributors commit counts (top 30 contributors sampled)"
+                  boundaryDefinition="Minimum number of contributors needed to account for more than 50% of commits among top 30 sampled contributors."
+                  sampleSize={intel?.sampledContributorsCount ?? 0}
+                  labelContext="Commit Bus Factor"
+                />
+              </div>
               <p
-                className={`font-display mt-1 text-xl font-extrabold tabular-nums ${
-                  busFactor?.allTimeCommitBusFactor === 1
-                    ? 'text-[var(--sp-amber-fg)]'
-                    : 'text-[var(--sp-text)]'
+                className={`mt-1 tabular-nums ${
+                  busFactor.allTimeCommitBusFactor !== null
+                    ? `font-display text-xl font-extrabold ${
+                        busFactor.allTimeCommitBusFactor === 1
+                          ? 'text-[var(--sp-amber-fg)]'
+                          : 'text-[var(--sp-text)]'
+                      }`
+                    : 'text-xs font-semibold text-[var(--sp-text-muted)]'
                 }`}
               >
-                {busFactor?.allTimeCommitBusFactor != null
-                  ? `${busFactor.allTimeCommitBusFactor} ${busFactor.allTimeCommitBusFactor === 1 ? 'author' : 'authors'}`
-                  : 'n/a'}
+                {busFactor.allTimeCommitBusFactor !== null
+                  ? `${busFactor.allTimeCommitBusFactor} ${busFactor.allTimeCommitBusFactor === 1 ? 'contributor' : 'contributors'}`
+                  : 'Load contributors intel'}
               </p>
               <p className="mt-0.5 text-[10.5px] text-[var(--sp-text-muted)] tabular-nums">
                 Min contributors accounting for &gt;50% sampled commits
@@ -192,8 +222,8 @@ export function ContributorsTab({
           )}
         </section>
 
-        <div className="space-y-4">
-          <section aria-label="52-week owner vs community participation" className="sp-card p-5">
+        <div className="min-w-0 space-y-4">
+          <section aria-label="52-week owner vs community participation" className="sp-card min-w-0 p-5">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <h3 className="font-display text-sm font-bold text-[var(--sp-text)]">

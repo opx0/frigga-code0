@@ -31,11 +31,13 @@ import { formatSyncFeedback } from '../lib/format.ts';
 import { useModalDialog } from '../lib/webPlatform.ts';
 import type {
   EvaluatedObjective,
+  MomentumDelta,
   ProfileType,
   ProvenanceLabel,
   RepositoryListItem,
   WindowFilter,
 } from '../types/api.ts';
+import { MomentumBadge } from './MomentumBadge.tsx';
 import { PROVENANCE_STYLES, ProvenanceBadge } from './ProvenanceBadge.tsx';
 
 interface ComparisonViewProps {
@@ -56,6 +58,7 @@ type MatrixSortField =
   | 'throughput'
   | 'cadence'
   | 'size'
+  | 'busFactor'
   | 'ci'
   | 'objectives';
 
@@ -179,6 +182,8 @@ function getSortMetricValue(item: RepositoryListItem, field: MatrixSortField): n
       return m.releaseIntervalDays.value;
     case 'size':
       return m.medianPrSizeLines.value;
+    case 'busFactor':
+      return item.summary.distributions.busFactor.windowPrBusFactor;
     case 'ci':
       return m.ciPassRatePct.value;
     case 'objectives': {
@@ -791,6 +796,7 @@ export function ComparisonView({
                       { key: 'throughput', label: 'Throughput' },
                       { key: 'cadence', label: 'Release Gap' },
                       { key: 'size', label: 'Sampled Size' },
+                      { key: 'busFactor', label: 'Bus Factor' },
                       { key: 'ci', label: 'CI Pass' },
                       { key: 'objectives', label: 'Objectives' },
                     ] as const
@@ -853,26 +859,83 @@ export function ComparisonView({
                   const totalObjectives = summary.objectives.length;
                   const ProfileIcon = PROFILE_ICON[repo.profileType] ?? GitBranchIcon;
 
-                  const barColumns = [
+                  const bf = summary.distributions.busFactor;
+                  const barColumns: Array<{
+                    label: string;
+                    displayValue: string;
+                    barPct: number | null;
+                    barTone?: string;
+                    momentum?: MomentumDelta | null;
+                    metricStatus?: string;
+                    subText?: string;
+                  }> = [
                     {
                       label: 'Cycle Time',
-                      metric: summary.metrics.medianPrCycleTimeHours,
-                      max: matrixMaxima.cycle,
+                      displayValue: summary.metrics.medianPrCycleTimeHours.displayValue,
+                      barPct: Math.min(
+                        100,
+                        Math.round(
+                          ((summary.metrics.medianPrCycleTimeHours.value ?? 0) /
+                            matrixMaxima.cycle) *
+                            100,
+                        ),
+                      ),
+                      momentum: summary.distributions.momentum.cycleTime,
+                      metricStatus: summary.metrics.medianPrCycleTimeHours.status,
                     },
                     {
                       label: 'Throughput',
-                      metric: summary.metrics.mergedPrThroughputPerWeek,
-                      max: matrixMaxima.throughput,
+                      displayValue: summary.metrics.mergedPrThroughputPerWeek.displayValue,
+                      barPct: Math.min(
+                        100,
+                        Math.round(
+                          ((summary.metrics.mergedPrThroughputPerWeek.value ?? 0) /
+                            matrixMaxima.throughput) *
+                            100,
+                        ),
+                      ),
                     },
                     {
                       label: 'Release Gap',
-                      metric: summary.metrics.releaseIntervalDays,
-                      max: matrixMaxima.cadence,
+                      displayValue: summary.metrics.releaseIntervalDays.displayValue,
+                      barPct: Math.min(
+                        100,
+                        Math.round(
+                          ((summary.metrics.releaseIntervalDays.value ?? 0) /
+                            matrixMaxima.cadence) *
+                            100,
+                        ),
+                      ),
                     },
                     {
                       label: 'Sampled Size',
-                      metric: summary.metrics.medianPrSizeLines,
-                      max: matrixMaxima.size,
+                      displayValue: summary.metrics.medianPrSizeLines.displayValue,
+                      barPct: Math.min(
+                        100,
+                        Math.round(
+                          ((summary.metrics.medianPrSizeLines.value ?? 0) / matrixMaxima.size) *
+                            100,
+                        ),
+                      ),
+                    },
+                    {
+                      label: 'Bus Factor',
+                      displayValue:
+                        bf.windowPrBusFactor !== null
+                          ? `${bf.windowPrBusFactor} ${bf.windowPrBusFactor === 1 ? 'author' : 'authors'}`
+                          : 'n/a',
+                      barPct:
+                        bf.top1AuthorSharePct !== null
+                          ? Math.min(100, Math.round(bf.top1AuthorSharePct))
+                          : null,
+                      barTone:
+                        bf.windowPrBusFactor === 1
+                          ? 'bg-[var(--sp-amber-fg)]'
+                          : 'bg-[var(--sp-accent)]',
+                      subText:
+                        bf.top1AuthorLogin && bf.top1AuthorSharePct !== null
+                          ? `@${bf.top1AuthorLogin} (${bf.top1AuthorSharePct}%)`
+                          : undefined,
                     },
                   ];
 
@@ -903,25 +966,48 @@ export function ComparisonView({
                           </div>
                         </div>
                       </th>
-                      {barColumns.map(({ label, metric, max }) => {
-                        const pct = Math.min(100, Math.round(((metric.value ?? 0) / max) * 100));
-                        return (
+                      {barColumns.map(
+                        ({
+                          label,
+                          displayValue,
+                          barPct,
+                          barTone,
+                          momentum,
+                          metricStatus,
+                          subText,
+                        }) => (
                           <td key={label} data-label={label} className="px-4 py-3.5 tabular-nums">
-                            <span className="font-mono text-xs font-semibold text-[var(--sp-text)]">
-                              {metric.displayValue}
-                            </span>
-                            <div
-                              aria-hidden="true"
-                              className="mt-1.5 h-1.5 w-20 overflow-hidden rounded-full bg-[var(--sp-border)]"
-                            >
-                              <div
-                                className="h-full rounded-full bg-[var(--sp-accent)]"
-                                style={{ width: `${pct}%` }}
-                              />
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="font-mono text-xs font-semibold text-[var(--sp-text)]">
+                                {displayValue}
+                              </span>
+                              {momentum ? (
+                                <MomentumBadge
+                                  momentum={momentum}
+                                  metricStatus={metricStatus}
+                                  showWindowLabel={false}
+                                />
+                              ) : null}
                             </div>
+                            {barPct !== null ? (
+                              <div
+                                aria-hidden="true"
+                                className="mt-1.5 h-1.5 w-20 overflow-hidden rounded-full bg-[var(--sp-border)]"
+                              >
+                                <div
+                                  className={`h-full rounded-full ${barTone ?? 'bg-[var(--sp-accent)]'}`}
+                                  style={{ width: `${barPct}%` }}
+                                />
+                              </div>
+                            ) : null}
+                            {subText ? (
+                              <span className="mt-1 block font-mono text-[10.5px] text-[var(--sp-text-muted)]">
+                                {subText}
+                              </span>
+                            ) : null}
                           </td>
-                        );
-                      })}
+                        ),
+                      )}
                       <td
                         data-label="CI Pass"
                         className="px-4 py-3.5 font-mono text-xs font-semibold text-[var(--sp-text)] tabular-nums"

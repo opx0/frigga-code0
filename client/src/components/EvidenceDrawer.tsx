@@ -4,6 +4,7 @@ import {
   CaretRightIcon,
   CheckCircleIcon,
   ClockIcon,
+  GitMergeIcon,
   GitPullRequestIcon,
   MagnifyingGlassIcon,
   RobotIcon,
@@ -29,10 +30,30 @@ interface EvidenceDrawerProps {
 }
 
 type PrSortMode = 'default' | 'cycle_desc' | 'diff_desc';
+type PrFilterMode = 'all' | 'corrective' | 'ci_fail' | 'self_merged' | 'no_comments';
 
 function parsePrSortMode(raw: string): PrSortMode | null {
   if (raw === 'default' || raw === 'cycle_desc' || raw === 'diff_desc') {
     return raw;
+  }
+  return null;
+}
+
+function resolveSelfMerged(pr: EnrichedPrEvidence): boolean | null {
+  if (!pr.enrichment) return null;
+  if (pr.enrichment.isSelfMerged !== undefined && pr.enrichment.isSelfMerged !== null) {
+    return pr.enrichment.isSelfMerged;
+  }
+  if (pr.enrichment.mergedByLogin) {
+    return pr.enrichment.mergedByLogin.toLowerCase() === pr.authorLogin.toLowerCase();
+  }
+  return null;
+}
+
+function resolveTotalComments(pr: EnrichedPrEvidence): number | null {
+  if (!pr.enrichment) return null;
+  if (pr.enrichment.commentsCount != null || pr.enrichment.reviewCommentsCount != null) {
+    return (pr.enrichment.commentsCount ?? 0) + (pr.enrichment.reviewCommentsCount ?? 0);
   }
   return null;
 }
@@ -47,7 +68,7 @@ export function EvidenceDrawer({
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const titleId = useId();
   const [searchQuery, setSearchQuery] = useState('');
-  const [prFilterMode, setPrFilterMode] = useState<'all' | 'corrective' | 'ci_fail'>('all');
+  const [prFilterMode, setPrFilterMode] = useState<PrFilterMode>('all');
   const [prSortMode, setPrSortMode] = useState<PrSortMode>('default');
   const [expandedCheckRunPrs, setExpandedCheckRunPrs] = useState<Set<number>>(new Set());
 
@@ -62,21 +83,56 @@ export function EvidenceDrawer({
 
   const idSet = useMemo(() => new Set(selection?.evidenceIds ?? []), [selection]);
 
+  const scopedPrs = useMemo(() => {
+    if (selection?.evidenceType !== 'pull_requests') return [];
+    return pullRequests.filter((pr) => idSet.has(pr.number));
+  }, [selection, pullRequests, idSet]);
+
+  const hasMergerDataInScope = useMemo(
+    () =>
+      scopedPrs.some(
+        (pr) =>
+          pr.enrichment !== null &&
+          (pr.enrichment.mergedByLogin != null || resolveSelfMerged(pr) !== null),
+      ),
+    [scopedPrs],
+  );
+
+  const hasCommentDataInScope = useMemo(
+    () => scopedPrs.some((pr) => resolveTotalComments(pr) !== null),
+    [scopedPrs],
+  );
+
+  const prFilterOptions = useMemo(() => {
+    const base: Array<{ id: PrFilterMode; label: string }> = [
+      { id: 'all', label: 'All' },
+      { id: 'corrective', label: 'Corrective' },
+      { id: 'ci_fail', label: 'CI Failed' },
+    ];
+    if (hasMergerDataInScope) {
+      base.push({ id: 'self_merged', label: 'Self-merged only' });
+    }
+    if (hasCommentDataInScope) {
+      base.push({ id: 'no_comments', label: 'No comments' });
+    }
+    return base;
+  }, [hasMergerDataInScope, hasCommentDataInScope]);
+
   const matchedPrs = useMemo(() => {
     if (selection?.evidenceType !== 'pull_requests') return [];
     const q = searchQuery.trim().toLowerCase();
-    const filtered = pullRequests
-      .filter((pr) => idSet.has(pr.number))
-      .filter((pr) => {
-        if (prFilterMode === 'corrective' && !pr.isRevertHeuristic) return false;
-        if (prFilterMode === 'ci_fail' && pr.enrichment?.ciStatus !== 'fail') return false;
-        if (!q) return true;
-        return (
-          String(pr.number).includes(q) ||
-          pr.title.toLowerCase().includes(q) ||
-          pr.authorLogin.toLowerCase().includes(q)
-        );
-      });
+    const filtered = scopedPrs.filter((pr) => {
+      if (prFilterMode === 'corrective' && !pr.isRevertHeuristic) return false;
+      if (prFilterMode === 'ci_fail' && pr.enrichment?.ciStatus !== 'fail') return false;
+      if (prFilterMode === 'self_merged' && resolveSelfMerged(pr) !== true) return false;
+      if (prFilterMode === 'no_comments' && resolveTotalComments(pr) !== 0) return false;
+      if (!q) return true;
+      return (
+        String(pr.number).includes(q) ||
+        pr.title.toLowerCase().includes(q) ||
+        pr.authorLogin.toLowerCase().includes(q)
+      );
+    });
 
     if (prSortMode === 'cycle_desc') {
       return [...filtered].sort((a, b) => (b.cycleTimeHours ?? -1) - (a.cycleTimeHours ?? -1));
@@ -87,7 +143,7 @@ export function EvidenceDrawer({
       );
     }
     return filtered;
-  }, [selection, pullRequests, idSet, searchQuery, prFilterMode, prSortMode]);
+  }, [selection, scopedPrs, searchQuery, prFilterMode, prSortMode]);
 
   const matchedReleases = useMemo(() => {
     if (selection?.evidenceType !== 'releases') return [];
@@ -201,14 +257,12 @@ export function EvidenceDrawer({
 
             {selection.evidenceType === 'pull_requests' ? (
               <>
-                <div role="group" aria-label="Filter pull requests" className="sp-segmented">
-                  {(
-                    [
-                      { id: 'all', label: 'All' },
-                      { id: 'corrective', label: 'Corrective' },
-                      { id: 'ci_fail', label: 'CI Failed' },
-                    ] as const
-                  ).map((mode) => (
+                <div
+                  role="group"
+                  aria-label="Filter pull requests"
+                  className="sp-segmented max-w-full flex-wrap"
+                >
+                  {prFilterOptions.map((mode) => (
                     <button
                       key={mode.id}
                       type="button"
@@ -296,17 +350,11 @@ export function EvidenceDrawer({
                         const checkRuns = pr.enrichment?.checkRuns ?? [];
                         const showAllRuns = expandedCheckRunPrs.has(pr.number);
                         const displayedRuns = showAllRuns ? checkRuns : checkRuns.slice(0, 10);
-                        const mergeActorText = pr.enrichment?.isSelfMerged
-                          ? 'Self-merged'
-                          : pr.enrichment?.mergedByLogin
-                            ? `Merged by @${pr.enrichment.mergedByLogin}`
-                            : null;
-                        const reviewCommentsText =
-                          pr.enrichment?.reviewCommentsCount != null
-                            ? `${pr.enrichment.reviewCommentsCount} ${pr.enrichment.reviewCommentsCount === 1 ? 'review comment' : 'review comments'}`
-                            : pr.enrichment?.commentsCount != null
-                              ? `${pr.enrichment.commentsCount} ${pr.enrichment.commentsCount === 1 ? 'comment' : 'comments'}`
-                              : null;
+                        const selfMerged = resolveSelfMerged(pr);
+                        const mergedByLogin = pr.enrichment?.mergedByLogin ?? null;
+                        const totalComments = resolveTotalComments(pr);
+                        const hasMergerInfo = mergedByLogin !== null || selfMerged !== null;
+                        const hasCommentInfo = totalComments !== null;
 
                         return (
                           <tr
@@ -432,23 +480,40 @@ export function EvidenceDrawer({
                                       checks)
                                     </span>
                                   </div>
-                                  {mergeActorText || reviewCommentsText ? (
-                                    <p className="font-mono text-[11px] text-[var(--sp-text-muted)] tabular-nums">
-                                      {mergeActorText ? (
-                                        <span
-                                          className={
-                                            pr.enrichment.isSelfMerged
-                                              ? 'font-semibold text-[var(--sp-amber-fg)]'
-                                              : 'text-[var(--sp-text-silver)]'
-                                          }
-                                        >
-                                          {mergeActorText}
+                                  {!hasMergerInfo && !hasCommentInfo ? (
+                                    <p className="text-[11px] font-medium text-[var(--sp-text-faint)]">
+                                      Not captured, re-sync
+                                    </p>
+                                  ) : (
+                                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] tabular-nums">
+                                      {mergedByLogin ? (
+                                        <span className="font-mono text-[var(--sp-text-silver)]">
+                                          Merged by @{mergedByLogin}
                                         </span>
                                       ) : null}
-                                      {mergeActorText && reviewCommentsText ? ' · ' : null}
-                                      {reviewCommentsText ? <span>{reviewCommentsText}</span> : null}
-                                    </p>
-                                  ) : null}
+                                      {selfMerged === true ? (
+                                        <span className="sp-tone-amber inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-semibold">
+                                          <GitMergeIcon size={11} weight="bold" aria-hidden="true" />
+                                          <span>Self-merged</span>
+                                        </span>
+                                      ) : null}
+                                      {!hasMergerInfo ? (
+                                        <span className="text-[var(--sp-text-faint)]">
+                                          Not captured, re-sync
+                                        </span>
+                                      ) : null}
+                                      {hasCommentInfo ? (
+                                        <span className="font-mono text-[var(--sp-text-muted)]">
+                                          {totalComments}{' '}
+                                          {totalComments === 1 ? 'comment' : 'comments'}
+                                        </span>
+                                      ) : (
+                                        <span className="text-[var(--sp-text-faint)]">
+                                          Not captured, re-sync
+                                        </span>
+                                      )}
+                                    </div>
+                                  )}
                                   {checkRuns.length > 0 ? (
                                     <details className="text-xs">
                                       <summary className="sp-disclosure-summary inline-flex min-h-8 cursor-pointer items-center gap-1 whitespace-nowrap font-semibold text-[var(--sp-accent)] hover:text-[var(--sp-text)]">

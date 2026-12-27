@@ -10,6 +10,7 @@ import {
   XCircleIcon,
 } from '../icons.ts';
 import { useEffect, useMemo, useState } from 'react';
+import { buildScatterPrEvidenceSelection } from '../../lib/format.ts';
 import type { EvidenceSelection, RepositoryAnalyticsResult } from '../../types/api.ts';
 import { ChangePhysicsScatter } from '../ChangePhysicsScatter.tsx';
 import { PaginationBar } from '../PaginationBar.tsx';
@@ -175,7 +176,7 @@ export function CodeFlowTab({
         </div>
       </section>
 
-      <section aria-label="Change physics scatter quadrant" className="sp-card p-5">
+      <section aria-label="Change physics scatter quadrant" className="sp-card min-w-0 p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="font-display text-base font-bold text-[var(--sp-text)]">
@@ -197,19 +198,13 @@ export function CodeFlowTab({
         <ChangePhysicsScatter
           pullRequests={data.evidence.pullRequests}
           onSelectPr={(pr) =>
-            onInspectEvidence({
-              title: `PR #${pr.number}: ${pr.title}`,
-              subtitle: `${m.medianPrSizeLines.provenance} · ${pr.enrichment?.totalLines ?? 0} lines · ${pr.cycleTimeHours ?? 'n/a'}h cycle`,
-              metric: m.medianPrSizeLines,
-              evidenceType: 'pull_requests',
-              evidenceIds: [pr.number],
-            })
+            onInspectEvidence(buildScatterPrEvidenceSelection(pr, m.medianPrSizeLines))
           }
         />
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <section aria-label="Open PR queue health" className="sp-card p-5">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <section aria-label="Open PR queue health" className="sp-card min-w-0 p-5">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="font-display text-base font-bold text-[var(--sp-text)]">
@@ -324,7 +319,7 @@ export function CodeFlowTab({
           )}
         </section>
 
-        <section aria-label="Change magnitude sampled" className="sp-card p-5">
+        <section aria-label="Change magnitude sampled" className="sp-card min-w-0 p-5">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="font-display text-base font-bold text-[var(--sp-text)]">

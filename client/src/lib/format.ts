@@ -1,4 +1,36 @@
-import type { SyncSummary } from '../types/api.ts';
+import type {
+  EnrichedPrEvidence,
+  EvidenceSelection,
+  ProvenancedMetric,
+  ReleaseEvidence,
+  SyncSummary,
+} from '../types/api.ts';
+
+export function buildScatterPrEvidenceSelection(
+  pr: EnrichedPrEvidence,
+  medianSizeMetric: ProvenancedMetric<number | null>,
+): EvidenceSelection {
+  return {
+    title: `PR #${pr.number}: ${pr.title}`,
+    subtitle: `${medianSizeMetric.provenance} · ${pr.enrichment?.totalLines ?? 0} lines · ${pr.cycleTimeHours ?? 'n/a'}h cycle`,
+    metric: medianSizeMetric,
+    evidenceType: 'pull_requests',
+    evidenceIds: [pr.number],
+  };
+}
+
+export function buildReleaseEvidenceSelection(
+  rel: ReleaseEvidence,
+  releaseIntervalMetric: ProvenancedMetric<number | null>,
+): EvidenceSelection {
+  return {
+    title: `Release ${rel.tagName}`,
+    subtitle: `${rel.tagStream} · published ${formatDateShort(rel.publishedAtGh)}`,
+    metric: releaseIntervalMetric,
+    evidenceType: 'releases',
+    evidenceIds: [rel.githubReleaseId],
+  };
+}
 
 export function formatDateShort(iso: string | null | undefined): string {
   if (!iso) return 'n/a';
