@@ -1,160 +1,134 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="900" viewBox="0 0 1240 900" role="img" aria-labelledby="c0Title c0Desc" font-family="Manrope, 'Segoe UI', Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="990" viewBox="0 0 1200 990" role="img" aria-labelledby="c0Title c0Desc" font-family="Manrope, 'Segoe UI', Arial, sans-serif">
   <title id="c0Title">Code0-assisted development workflow</title>
-  <desc id="c0Desc">A five-step assist, review, gate and document loop applied to seven verified Code0 tasks, with the independent evidence and test counts listed on each card.</desc>
+  <desc id="c0Desc">A five-step assist, review, gate and document loop applied to five verified Code0 activity groups, with the independent evidence and test counts listed on each card.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#0d6b45"/>
     </marker>
   </defs>
 
-  <rect width="1240" height="900" fill="#f4f6f3"/>
+  <rect width="1200" height="990" fill="#f4f6f3"/>
 
   <text x="40" y="44" font-size="26" font-weight="700" fill="#0e1a14">How Code0 was used — assist, verify, own the outcome</text>
-  <text x="40" y="68" font-size="13" fill="#4d5f56">Every task followed the same loop. Code0 accelerated drafting and diagnosis; automated gates, diff review and manual checks decided what shipped.</text>
+  <text x="40" y="68" font-size="13" fill="#4d5f56">Every activity followed the same loop. Code0 accelerated drafting and diagnosis; automated gates, diff review and manual checks decided what shipped.</text>
 
   <!-- Five-step loop -->
-  <rect x="40" y="108" width="210" height="112" rx="12" fill="#ffffff" stroke="#cbd8cf"/>
+  <rect x="40" y="108" width="208" height="112" rx="12" fill="#ffffff" stroke="#cbd8cf"/>
   <text x="58" y="136" font-size="13.5" font-weight="700" fill="#0e1a14">1 · Frame the slice</text>
   <text x="58" y="160" font-size="11.5" fill="#33453b">Goal, files, constraints,</text>
   <text x="58" y="178" font-size="11.5" fill="#33453b">acceptance checks.</text>
 
-  <rect x="270" y="108" width="210" height="112" rx="12" fill="#eef6ee" stroke="#b7d3bf"/>
-  <text x="288" y="136" font-size="13.5" font-weight="700" fill="#0e1a14">2 · Code0 assists</text>
-  <text x="288" y="160" font-size="11.5" fill="#33453b">Repo-aware chat, draft,</text>
-  <text x="288" y="178" font-size="11.5" fill="#33453b">explain, refactor, tests.</text>
+  <rect x="268" y="108" width="208" height="112" rx="12" fill="#eef6ee" stroke="#b7d3bf"/>
+  <text x="286" y="136" font-size="13.5" font-weight="700" fill="#0e1a14">2 · Code0 assists</text>
+  <text x="286" y="160" font-size="11.5" fill="#33453b">Repo-aware chat, draft,</text>
+  <text x="286" y="178" font-size="11.5" fill="#33453b">explain, refactor, tests.</text>
 
-  <rect x="500" y="108" width="210" height="112" rx="12" fill="#ffffff" stroke="#cbd8cf"/>
-  <text x="518" y="136" font-size="13.5" font-weight="700" fill="#0e1a14">3 · Review the diff</text>
-  <text x="518" y="160" font-size="11.5" fill="#33453b">Trace data flow, check</text>
-  <text x="518" y="178" font-size="11.5" fill="#33453b">types, challenge claims.</text>
+  <rect x="496" y="108" width="208" height="112" rx="12" fill="#ffffff" stroke="#cbd8cf"/>
+  <text x="514" y="136" font-size="13.5" font-weight="700" fill="#0e1a14">3 · Review the diff</text>
+  <text x="514" y="160" font-size="11.5" fill="#33453b">Trace data flow, check</text>
+  <text x="514" y="178" font-size="11.5" fill="#33453b">types, challenge claims.</text>
 
-  <rect x="730" y="108" width="210" height="112" rx="12" fill="#ffffff" stroke="#cbd8cf"/>
-  <text x="748" y="136" font-size="13.5" font-weight="700" fill="#0e1a14">4 · Run the gates</text>
-  <text x="748" y="160" font-size="11.5" fill="#33453b">vitest · Supertest + memory</text>
-  <text x="748" y="178" font-size="11.5" fill="#33453b">Mongo · tsc · build · compose.</text>
+  <rect x="724" y="108" width="208" height="112" rx="12" fill="#ffffff" stroke="#cbd8cf"/>
+  <text x="742" y="136" font-size="13.5" font-weight="700" fill="#0e1a14">4 · Run the gates</text>
+  <text x="742" y="160" font-size="11.5" fill="#33453b">vitest · Supertest + memory</text>
+  <text x="742" y="178" font-size="11.5" fill="#33453b">Mongo · tsc · build · compose.</text>
 
-  <rect x="960" y="108" width="210" height="112" rx="12" fill="#f1f8df" stroke="#b9d77e"/>
-  <text x="978" y="136" font-size="13.5" font-weight="700" fill="#0e1a14">5 · Ship &amp; document</text>
-  <text x="978" y="160" font-size="11.5" fill="#33453b">Verified code, tests and</text>
-  <text x="978" y="178" font-size="11.5" fill="#33453b">README evidence.</text>
+  <rect x="952" y="108" width="208" height="112" rx="12" fill="#f1f8df" stroke="#b9d77e"/>
+  <text x="970" y="136" font-size="13.5" font-weight="700" fill="#0e1a14">5 · Ship &amp; document</text>
+  <text x="970" y="160" font-size="11.5" fill="#33453b">Verified code, tests and</text>
+  <text x="970" y="178" font-size="11.5" fill="#33453b">README evidence.</text>
 
-  <line x1="250" y1="164" x2="262" y2="164" stroke="#0d6b45" stroke-width="2" marker-end="url(#arrow)"/>
-  <line x1="480" y1="164" x2="492" y2="164" stroke="#0d6b45" stroke-width="2" marker-end="url(#arrow)"/>
-  <line x1="710" y1="164" x2="722" y2="164" stroke="#0d6b45" stroke-width="2" marker-end="url(#arrow)"/>
-  <line x1="940" y1="164" x2="952" y2="164" stroke="#0d6b45" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="248" y1="164" x2="260" y2="164" stroke="#0d6b45" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="476" y1="164" x2="488" y2="164" stroke="#0d6b45" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="704" y1="164" x2="716" y2="164" stroke="#0d6b45" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="932" y1="164" x2="944" y2="164" stroke="#0d6b45" stroke-width="2" marker-end="url(#arrow)"/>
 
-  <text x="40" y="282" font-size="20" font-weight="700" fill="#0e1a14">Seven verified Code0 tasks</text>
-  <text x="40" y="304" font-size="12.5" fill="#4d5f56">Each card states what Code0 accelerated, the independent check performed, and the evidence left in the repository.</text>
+  <text x="40" y="282" font-size="20" font-weight="700" fill="#0e1a14">Five verified Code0 activity groups</text>
+  <text x="40" y="304" font-size="12.5" fill="#4d5f56">Each card states what Code0 accelerated, the independent check performed, and the outcome left in the repository.</text>
 
-  <!-- Row 1 -->
-  <rect x="40" y="330" width="280" height="210" rx="14" fill="#ffffff" stroke="#cbd8cf"/>
+  <!-- Row 1: activities 1-3 -->
+  <rect x="40" y="330" width="360" height="232" rx="14" fill="#ffffff" stroke="#cbd8cf"/>
   <circle cx="74" cy="364" r="15" fill="#0d6b45"/>
   <text x="74" y="369" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">1</text>
-  <text x="98" y="360" font-size="9.8" font-weight="700" letter-spacing="1" fill="#0d6b45">DOMAIN · STATISTICS</text>
-  <text x="98" y="380" font-size="15.5" font-weight="700" fill="#0e1a14">Analytics engine</text>
-  <line x1="58" y1="394" x2="302" y2="394" stroke="#e2ebe4"/>
-  <text x="58" y="418" font-size="11.5" fill="#33453b">Code0 drafted metric contracts,</text>
-  <text x="58" y="436" font-size="11.5" fill="#33453b">provenance labels and edge-case tests.</text>
-  <text x="58" y="454" font-size="11.5" fill="#33453b">Verified median/p90, 5-PR guard,</text>
-  <text x="58" y="472" font-size="11.5" fill="#33453b">15-PR cap and null-sample states.</text>
-  <rect x="58" y="492" width="244" height="28" rx="7" fill="#eef6ee" stroke="#b7d3bf"/>
-  <text x="70" y="510" font-size="10.8" font-weight="600" fill="#0d6b45">10 unit tests · zero-I/O calculator</text>
+  <text x="98" y="360" font-size="9.8" font-weight="700" letter-spacing="1" fill="#0d6b45">DOMAIN · ANALYTICS</text>
+  <text x="98" y="380" font-size="15.5" font-weight="700" fill="#0e1a14">Provenance-first analytics</text>
+  <line x1="58" y1="394" x2="382" y2="394" stroke="#e2ebe4"/>
+  <text x="58" y="418" font-size="11.5" fill="#33453b">Code0 drafted metric contracts, provenance</text>
+  <text x="58" y="436" font-size="11.5" fill="#33453b">labels, and edge-case fixtures.</text>
+  <text x="58" y="462" font-size="11.5" fill="#33453b">Verified median/p90, 5-PR guard, 15-PR cap,</text>
+  <text x="58" y="480" font-size="11.5" fill="#33453b">momentum deltas, and null-sample states.</text>
+  <rect x="58" y="514" width="324" height="28" rx="7" fill="#eef6ee" stroke="#b7d3bf"/>
+  <text x="70" y="532" font-size="10.8" font-weight="600" fill="#0d6b45">18 unit tests · zero-I/O calculator</text>
 
-  <rect x="340" y="330" width="280" height="210" rx="14" fill="#ffffff" stroke="#cbd8cf"/>
-  <circle cx="374" cy="364" r="15" fill="#0d6b45"/>
-  <text x="374" y="369" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">2</text>
-  <text x="398" y="360" font-size="9.8" font-weight="700" letter-spacing="1" fill="#0d6b45">DATA MODEL · INDEXES</text>
-  <text x="398" y="380" font-size="15.5" font-weight="700" fill="#0e1a14">MongoDB persistence</text>
-  <line x1="358" y1="394" x2="602" y2="394" stroke="#e2ebe4"/>
-  <text x="358" y="418" font-size="11.5" fill="#33453b">Code0 scaffolded 8 schemas, compound</text>
-  <text x="358" y="436" font-size="11.5" fill="#33453b">unique indexes and bulkWrite upserts.</text>
-  <text x="358" y="454" font-size="11.5" fill="#33453b">Verified 304 resync, cascade delete,</text>
-  <text x="358" y="472" font-size="11.5" fill="#33453b">no duplicate rows, preserved notes.</text>
-  <rect x="358" y="492" width="244" height="28" rx="7" fill="#eef6ee" stroke="#b7d3bf"/>
-  <text x="370" y="510" font-size="10.8" font-weight="600" fill="#0d6b45">5 integration tests · memory Mongo</text>
+  <rect x="420" y="330" width="360" height="232" rx="14" fill="#ffffff" stroke="#cbd8cf"/>
+  <circle cx="454" cy="364" r="15" fill="#0d6b45"/>
+  <text x="454" y="369" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">2</text>
+  <text x="478" y="360" font-size="9.8" font-weight="700" letter-spacing="1" fill="#0d6b45">DATA MODEL · INDEXES</text>
+  <text x="478" y="380" font-size="15.5" font-weight="700" fill="#0e1a14">MongoDB persistence</text>
+  <line x1="438" y1="394" x2="762" y2="394" stroke="#e2ebe4"/>
+  <text x="438" y="418" font-size="11.5" fill="#33453b">Code0 audited 8 schemas, compound unique</text>
+  <text x="438" y="436" font-size="11.5" fill="#33453b">indexes, and idempotent bulk upserts.</text>
+  <text x="438" y="462" font-size="11.5" fill="#33453b">Verified 304 resync, cascade delete, no</text>
+  <text x="438" y="480" font-size="11.5" fill="#33453b">duplicate rows, and preserved annotations.</text>
+  <rect x="438" y="514" width="324" height="28" rx="7" fill="#eef6ee" stroke="#b7d3bf"/>
+  <text x="450" y="532" font-size="10.8" font-weight="600" fill="#0d6b45">6 integration tests · memory Mongo</text>
 
-  <rect x="640" y="330" width="280" height="210" rx="14" fill="#ffffff" stroke="#cbd8cf"/>
-  <circle cx="674" cy="364" r="15" fill="#0d6b45"/>
-  <text x="674" y="369" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">3</text>
-  <text x="698" y="360" font-size="9.8" font-weight="700" letter-spacing="1" fill="#0d6b45">SYSTEMS · QUOTA</text>
-  <text x="698" y="380" font-size="15.5" font-weight="700" fill="#0e1a14">GitHub adapter</text>
-  <line x1="658" y1="394" x2="902" y2="394" stroke="#e2ebe4"/>
-  <text x="658" y="418" font-size="11.5" fill="#33453b">Code0 mapped ETag/304 caching,</text>
-  <text x="658" y="436" font-size="11.5" fill="#33453b">pagination and rate-limit paths.</text>
-  <text x="658" y="454" font-size="11.5" fill="#33453b">Verified injected 403 after 2 PRs →</text>
-  <text x="658" y="472" font-size="11.5" fill="#33453b">partial sync with base data intact.</text>
-  <rect x="658" y="492" width="244" height="28" rx="7" fill="#eef6ee" stroke="#b7d3bf"/>
-  <text x="670" y="510" font-size="10.8" font-weight="600" fill="#0d6b45">mock fetch suite · partial status</text>
+  <rect x="800" y="330" width="360" height="232" rx="14" fill="#eef6ee" stroke="#9fc6ae"/>
+  <circle cx="834" cy="364" r="15" fill="#0d6b45"/>
+  <text x="834" y="369" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">3</text>
+  <text x="858" y="360" font-size="9.8" font-weight="700" letter-spacing="1" fill="#0d6b45">SYSTEMS · QUOTA</text>
+  <text x="858" y="380" font-size="15.5" font-weight="700" fill="#0e1a14">GitHub adapter &amp; sync</text>
+  <line x1="818" y1="394" x2="1142" y2="394" stroke="#d7e6dc"/>
+  <text x="818" y="418" font-size="11.5" fill="#33453b">Code0 review caught partial pagination saving</text>
+  <text x="818" y="436" font-size="11.5" fill="#33453b">a fresh ETag; mapped ETag/304 and quota paths.</text>
+  <text x="818" y="462" font-size="11.5" fill="#33453b">Verified quota-truncated sync stays partial, keeps</text>
+  <text x="818" y="480" font-size="11.5" fill="#33453b">ETag, and backfills on retry; base data intact.</text>
+  <rect x="818" y="514" width="324" height="28" rx="7" fill="#ffffff" stroke="#b7d3bf"/>
+  <text x="830" y="532" font-size="10.8" font-weight="600" fill="#0d6b45">mock fetch tests · pagination regression</text>
 
-  <rect x="940" y="330" width="280" height="210" rx="14" fill="#ffffff" stroke="#cbd8cf"/>
-  <circle cx="974" cy="364" r="15" fill="#0d6b45"/>
-  <text x="974" y="369" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">4</text>
-  <text x="998" y="360" font-size="9.8" font-weight="700" letter-spacing="1" fill="#0d6b45">BACKEND · CONTRACTS</text>
-  <text x="998" y="380" font-size="15.5" font-weight="700" fill="#0e1a14">API hardening</text>
-  <line x1="958" y1="394" x2="1202" y2="394" stroke="#e2ebe4"/>
-  <text x="958" y="418" font-size="11.5" fill="#33453b">Code0 drafted Zod schemas and the</text>
-  <text x="958" y="436" font-size="11.5" fill="#33453b">uniform { ok, error } middleware.</text>
-  <text x="958" y="454" font-size="11.5" fill="#33453b">Verified 400/404/409/JSON-404 and</text>
-  <text x="958" y="472" font-size="11.5" fill="#33453b">SPA fallback routing.</text>
-  <rect x="958" y="492" width="244" height="28" rx="7" fill="#eef6ee" stroke="#b7d3bf"/>
-  <text x="970" y="510" font-size="10.8" font-weight="600" fill="#0d6b45">16 endpoints · uniform error envelope</text>
+  <!-- Row 2: activities 4-5 and net result -->
+  <rect x="40" y="592" width="360" height="232" rx="14" fill="#ffffff" stroke="#cbd8cf"/>
+  <circle cx="74" cy="626" r="15" fill="#0d6b45"/>
+  <text x="74" y="631" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">4</text>
+  <text x="98" y="622" font-size="9.8" font-weight="700" letter-spacing="1" fill="#0d6b45">API · FRONTEND · A11Y</text>
+  <text x="98" y="642" font-size="15.5" font-weight="700" fill="#0e1a14">Contracts and workspace</text>
+  <line x1="58" y1="656" x2="382" y2="656" stroke="#e2ebe4"/>
+  <text x="58" y="680" font-size="11.5" fill="#33453b">Code0 drafted Zod schemas, error envelope,</text>
+  <text x="58" y="698" font-size="11.5" fill="#33453b">typed API calls, and six-tab React views.</text>
+  <text x="58" y="724" font-size="11.5" fill="#33453b">Verified validation/routing, tabs, URL state,</text>
+  <text x="58" y="742" font-size="11.5" fill="#33453b">dialogs, objectives, annotations, and build.</text>
+  <rect x="58" y="776" width="324" height="28" rx="7" fill="#eef6ee" stroke="#b7d3bf"/>
+  <text x="70" y="794" font-size="10.8" font-weight="600" fill="#0d6b45">16 endpoints · 1 component flow test</text>
 
-  <!-- Row 2 -->
-  <rect x="40" y="560" width="280" height="210" rx="14" fill="#ffffff" stroke="#cbd8cf"/>
-  <circle cx="74" cy="594" r="15" fill="#0d6b45"/>
-  <text x="74" y="599" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">5</text>
-  <text x="98" y="590" font-size="9.8" font-weight="700" letter-spacing="1" fill="#0d6b45">DATA PIPELINE · SEED</text>
-  <text x="98" y="610" font-size="15.5" font-weight="700" fill="#0e1a14">Snapshot &amp; seed</text>
-  <line x1="58" y1="624" x2="302" y2="624" stroke="#e2ebe4"/>
-  <text x="58" y="648" font-size="11.5" fill="#33453b">Code0 scaffolded snapshot capture</text>
-  <text x="58" y="666" font-size="11.5" fill="#33453b">and an idempotent seeder.</text>
-  <text x="58" y="684" font-size="11.5" fill="#33453b">Verified double-seed keeps exact</text>
-  <text x="58" y="702" font-size="11.5" fill="#33453b">counts across 3 real GitHub profiles.</text>
-  <rect x="58" y="722" width="244" height="28" rx="7" fill="#eef6ee" stroke="#b7d3bf"/>
-  <text x="70" y="740" font-size="10.8" font-weight="600" fill="#0d6b45">seed test · offline comparison data</text>
+  <rect x="420" y="592" width="360" height="232" rx="14" fill="#ffffff" stroke="#cbd8cf"/>
+  <circle cx="454" cy="626" r="15" fill="#0d6b45"/>
+  <text x="454" y="631" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">5</text>
+  <text x="478" y="622" font-size="9.8" font-weight="700" letter-spacing="1" fill="#0d6b45">DATA PIPELINE · DEVOPS</text>
+  <text x="478" y="642" font-size="15.5" font-weight="700" fill="#0e1a14">Seed, CI &amp; deploy</text>
+  <line x1="438" y1="656" x2="762" y2="656" stroke="#e2ebe4"/>
+  <text x="438" y="680" font-size="11.5" fill="#33453b">Code0 scaffolded snapshot seeding, two CI</text>
+  <text x="438" y="698" font-size="11.5" fill="#33453b">jobs, Compose healthcheck, and Procfile.</text>
+  <text x="438" y="724" font-size="11.5" fill="#33453b">Verified double-seed keeps exact counts across</text>
+  <text x="438" y="742" font-size="11.5" fill="#33453b">3 GitHub profiles; CI builds, tests, typechecks.</text>
+  <rect x="438" y="776" width="324" height="28" rx="7" fill="#eef6ee" stroke="#b7d3bf"/>
+  <text x="450" y="794" font-size="10.8" font-weight="600" fill="#0d6b45">seed test · GitHub Actions · single process</text>
 
-  <rect x="340" y="560" width="280" height="210" rx="14" fill="#ffffff" stroke="#cbd8cf"/>
-  <circle cx="374" cy="594" r="15" fill="#0d6b45"/>
-  <text x="374" y="599" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">6</text>
-  <text x="398" y="590" font-size="9.8" font-weight="700" letter-spacing="1" fill="#0d6b45">FRONTEND · A11Y</text>
-  <text x="398" y="610" font-size="15.5" font-weight="700" fill="#0e1a14">React workspace</text>
-  <line x1="358" y1="624" x2="602" y2="624" stroke="#e2ebe4"/>
-  <text x="358" y="648" font-size="11.5" fill="#33453b">Code0 drafted typed API calls,</text>
-  <text x="358" y="666" font-size="11.5" fill="#33453b">React Query hooks and drawer UI.</text>
-  <text x="358" y="684" font-size="11.5" fill="#33453b">Verified tabs, filters, URL window</text>
-  <text x="358" y="702" font-size="11.5" fill="#33453b">state, annotation PUT and evidence filter.</text>
-  <rect x="358" y="722" width="244" height="28" rx="7" fill="#eef6ee" stroke="#b7d3bf"/>
-  <text x="370" y="740" font-size="10.8" font-weight="600" fill="#0d6b45">component flow test · tsc + vite build</text>
-
-  <rect x="640" y="560" width="280" height="210" rx="14" fill="#ffffff" stroke="#cbd8cf"/>
-  <circle cx="674" cy="594" r="15" fill="#0d6b45"/>
-  <text x="674" y="599" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">7</text>
-  <text x="698" y="590" font-size="9.8" font-weight="700" letter-spacing="1" fill="#0d6b45">DEVOPS · CI/CD</text>
-  <text x="698" y="610" font-size="15.5" font-weight="700" fill="#0e1a14">Delivery chain</text>
-  <line x1="658" y1="624" x2="902" y2="624" stroke="#e2ebe4"/>
-  <text x="658" y="648" font-size="11.5" fill="#33453b">Code0 drafted two CI jobs, Compose</text>
-  <text x="658" y="666" font-size="11.5" fill="#33453b">healthcheck, Procfile and shutdown.</text>
-  <text x="658" y="684" font-size="11.5" fill="#33453b">Verified typecheck, tests and builds</text>
-  <text x="658" y="702" font-size="11.5" fill="#33453b">on both sides plus compose config.</text>
-  <rect x="658" y="722" width="244" height="28" rx="7" fill="#eef6ee" stroke="#b7d3bf"/>
-  <text x="670" y="740" font-size="10.8" font-weight="600" fill="#0d6b45">GitHub Actions · Docker · single dyno</text>
-
-  <rect x="940" y="560" width="280" height="210" rx="14" fill="#f1f8df" stroke="#b9d77e"/>
-  <circle cx="974" cy="594" r="15" fill="#0e1a14"/>
-  <text x="974" y="599" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">✓</text>
-  <text x="998" y="590" font-size="9.8" font-weight="700" letter-spacing="1" fill="#0d6b45">EVIDENCE, NOT CLAIMS</text>
-  <text x="998" y="610" font-size="15.5" font-weight="700" fill="#0e1a14">Net result</text>
-  <line x1="958" y1="624" x2="1202" y2="624" stroke="#c9dea1"/>
-  <text x="958" y="648" font-size="11.5" fill="#24342b">16 server tests · 1 client test</text>
-  <text x="958" y="666" font-size="11.5" fill="#24342b">16 REST endpoints · 8 collections</text>
-  <text x="958" y="684" font-size="11.5" fill="#24342b">2 CI jobs · 1-command MongoDB</text>
-  <text x="958" y="702" font-size="11.5" fill="#24342b">Every claim maps to code or a test.</text>
-  <rect x="958" y="722" width="244" height="28" rx="7" fill="#ffffff" stroke="#b9d77e"/>
-  <text x="970" y="740" font-size="10.8" font-weight="600" fill="#0e1a14">17 tests green before submission</text>
+  <rect x="800" y="592" width="360" height="232" rx="14" fill="#f1f8df" stroke="#b9d77e"/>
+  <circle cx="834" cy="626" r="15" fill="#0e1a14"/>
+  <text x="834" y="631" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">✓</text>
+  <text x="858" y="622" font-size="9.8" font-weight="700" letter-spacing="1" fill="#0d6b45">EVIDENCE, NOT CLAIMS</text>
+  <text x="858" y="642" font-size="15.5" font-weight="700" fill="#0e1a14">Net result</text>
+  <line x1="818" y1="656" x2="1142" y2="656" stroke="#c9dea1"/>
+  <text x="818" y="680" font-size="11.5" fill="#24342b">26 automated tests: 25 server + 1 client</text>
+  <text x="818" y="698" font-size="11.5" fill="#24342b">16 REST endpoints · 8 MongoDB collections</text>
+  <text x="818" y="724" font-size="11.5" fill="#24342b">2 CI jobs · 1-command local MongoDB</text>
+  <text x="818" y="742" font-size="11.5" fill="#24342b">Code0 review finding fixed with a regression test.</text>
+  <rect x="818" y="776" width="324" height="28" rx="7" fill="#ffffff" stroke="#b9d77e"/>
+  <text x="830" y="794" font-size="10.8" font-weight="600" fill="#0e1a14">Verified locally and in GitHub Actions CI</text>
 
   <!-- Guardrails -->
-  <rect x="40" y="790" width="1180" height="78" rx="14" fill="#ffffff" stroke="#cbd8cf"/>
-  <text x="62" y="818" font-size="13.5" font-weight="700" fill="#0e1a14">Guardrails I enforced while using Code0</text>
-  <text x="62" y="840" font-size="11.5" fill="#33453b">• Read every diff and traced the data flow before accepting changes.</text>
-  <text x="62" y="858" font-size="11.5" fill="#33453b">• Reproduced bugs with tests or curl; rejected suggestions that weakened provenance, sample guards or quota bounds.</text>
+  <rect x="40" y="860" width="1120" height="94" rx="14" fill="#ffffff" stroke="#cbd8cf"/>
+  <text x="62" y="890" font-size="13.5" font-weight="700" fill="#0e1a14">Guardrails I enforced while using Code0</text>
+  <text x="62" y="914" font-size="11.5" fill="#33453b">• Read every diff and traced the data flow before accepting changes; Code0 did not edit files in the two captured reviews.</text>
+  <text x="62" y="936" font-size="11.5" fill="#33453b">• Reproduced findings with tests or curl; rejected suggestions that weakened provenance, sample guards, or quota bounds.</text>
 </svg>

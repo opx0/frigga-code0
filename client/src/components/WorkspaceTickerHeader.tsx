@@ -500,14 +500,20 @@ export function WorkspaceTickerHeader({
           </p>
         ) : null}
 
-        {repo.enrichmentStatus === 'partial' || repo.enrichmentStatus === 'rate_limited' ? (
+        {repo.enrichmentStatus === 'partial' ||
+        repo.enrichmentStatus === 'rate_limited' ||
+        repo.syncStatus === 'partial' ? (
           <div
             role="status"
             className="sp-tone-amber mt-3 flex items-start gap-2 rounded-xl border px-3 py-2 text-xs"
           >
             <WarningIcon size={14} weight="fill" className="mt-0.5 flex-none" aria-hidden="true" />
             <span>
-              <strong className="font-semibold">Partial enrichment:</strong>{' '}
+              <strong className="font-semibold">
+                {repo.enrichmentStatus === 'partial' || repo.enrichmentStatus === 'rate_limited'
+                  ? 'Partial enrichment:'
+                  : 'Partial sync:'}
+              </strong>{' '}
               {repo.enrichmentNote ??
                 'Secondary PR enrichment degraded cleanly; base PR velocity and releases remain intact.'}
             </span>

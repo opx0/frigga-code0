@@ -461,6 +461,8 @@ export interface SyncSummary {
   pullRequestsUpserted: number;
   releasesUpserted: number;
   pullRequestsEnriched: number;
+  pullRequestsPaginationComplete?: boolean;
+  releasesPaginationComplete?: boolean;
   rateLimit: RateLimitInfo | null;
 }
 

@@ -61,6 +61,8 @@ interface ConditionalResult<T> {
   etag: string | null;
   data: T;
   rateLimit: RateLimitInfo | null;
+  complete: boolean;
+  incompleteReason: string | null;
 }
 
 interface EnrichmentBatchResult {
@@ -588,6 +590,8 @@ export class GitHubAdapterService {
     const collected: TOut[] = [];
     let firstPageEtag: string | null = options.etag ?? null;
     let latestRl: RateLimitInfo | null = null;
+    let complete = true;
+    let incompleteReason: string | null = null;
 
     for (let page = 1; page <= options.maxPages; page += 1) {
       const res = await this.requestJson(
@@ -603,6 +607,8 @@ export class GitHubAdapterService {
           etag: res.etag,
           data: [],
           rateLimit: latestRl,
+          complete: true,
+          incompleteReason: null,
         };
       }
 
@@ -624,15 +630,24 @@ export class GitHubAdapterService {
         latestRl?.remaining !== undefined &&
         latestRl.remaining < options.minRemainingToContinue
       ) {
+        complete = false;
+        incompleteReason = `GitHub quota stopped pagination after page ${page} with ${latestRl.remaining} requests remaining`;
+        break;
+      }
+      if (page === options.maxPages) {
+        complete = false;
+        incompleteReason = `Pagination stopped at the ${options.maxPages}-page limit with more pages available`;
         break;
       }
     }
 
     return {
       notModified: false,
-      etag: firstPageEtag,
+      etag: complete ? firstPageEtag : null,
       data: collected,
       rateLimit: latestRl,
+      complete,
+      incompleteReason,
     };
   }
 
@@ -649,6 +664,8 @@ export class GitHubAdapterService {
         etag: res.etag,
         data: null,
         rateLimit: res.rateLimit,
+        complete: true,
+        incompleteReason: null,
       };
     }
 
@@ -665,6 +682,8 @@ export class GitHubAdapterService {
       notModified: false,
       etag: res.etag,
       rateLimit: res.rateLimit,
+      complete: true,
+      incompleteReason: null,
       data: {
         owner: resolvedOwner,
         name: resolvedName,

@@ -4,10 +4,11 @@ ShipTrace is a MERN-stack GitHub delivery analytics workspace. It measures obser
 
 | Artifact | Link |
 |---|---|
-| Live application | [Insert Deployed Frontend URL] |
-| API health endpoint | [Insert Deployed Backend Health URL] |
-| Demonstration | [Insert 45-Second Walkthrough Video or GIF Link] |
-| CI status | [Insert GitHub Actions Test Status Badge] |
+| Public repository | [github.com/opx0/frigga-code0](https://github.com/opx0/frigga-code0) |
+| CI status | [![ShipTrace CI](https://github.com/opx0/frigga-code0/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/opx0/frigga-code0/actions/workflows/ci.yml) |
+| Local API health | `GET http://localhost:5000/api/v1/health` after starting the server ([Section 12](#12-running-the-application)) |
+| Demonstration | Screenshots in [Section 10](#10-screenshots-and-demonstration); no hosted deployment URL or video is claimed |
+| Codebase documentation | [docs/](docs/README.md) — codebase guide, API reference, data model, testing, deployment, and Code0 notes |
 
 ## 1. Executive summary
 
@@ -79,7 +80,7 @@ The UI and every API provenance payload display five rules:
 - **Evidence drilldown drawer.** Click any inspectable metric, scatter point, size tier, tag stream, or chart week to view the backing pull requests or releases with search, CI status chips, and outbound GitHub links.
 - **Delivery objectives.** Create, update, and delete target thresholds for `median_pr_cycle_time_hours`, `release_interval_days`, `median_pr_size_lines`, `ci_pass_rate_pct`, or `top_contributor_share_pct`, evaluated live as `pass`, `breach`, or `insufficient_data`.
 - **Release annotations.** Classify releases as `Normal`, `Hotfix`, `Rollback`, or `Investigation` with team notes stored separately from `releases` so GitHub syncs never overwrite team context.
-- **Conditional ETag sync and quota visibility.** Send `If-None-Match` conditional requests (`HTTP 304`) when data has not changed, isolate enrichment rate limits from base snapshots, and track live GitHub core quota status.
+- **Conditional ETag sync, quota-safe pagination, and quota visibility.** Send `If-None-Match` conditional requests (`HTTP 304`) when data has not changed, keep the previous ETag and mark the sync `partial` when quota or page limits truncate PR/release pagination so a later sync backfills missing pages, isolate enrichment rate limits from base snapshots, and track live GitHub core quota status.
 
 ## 6. Scope contract
 
@@ -116,6 +117,8 @@ ShipTrace separates transport, validation, domain logic, and persistence:
 3. **Services (`server/src/services/`).** `GitHubAdapterService` handles paginated REST requests, `ETag` headers, Zod response parsing, and rate-limit tracking. `AnalyticsCalculatorService` computes all 19 metrics, distributions (including prior-window momentum deltas and integer bus factor), objectives, and evidence payloads in memory with no I/O. `WorkspaceCrudService` orchestrates CRUD, sync error isolation, lazy `/intel` refreshes, and cascade deletes, sharing MongoDB upsert and record-mapping helpers with `scripts/seed.ts` through `repositoryPersistence.ts`.
 4. **Domain helpers (`server/src/domain/`).** `types.ts` defines the domain contracts. `provenance.ts` defines `MEASUREMENT_DISTINCTIONS`, sample bounds, `OBJECTIVE_METRIC_META`, and `METRIC_DEFINITIONS`. `stats.ts` exports `roundTo`, `computePercentile`, and `computeMedian`. `tagStream.ts` exports `computeCycleTimeHours`, `isBotAccount`, `parseTagStream`, `extractLinkedPrNumbers`, and `isRevertPullRequest`.
 5. **MongoDB collections (`server/src/models/`).**
+
+Developer documentation for the implementation lives in [docs/](docs/README.md): the [codebase guide](docs/codebase.md) covers request flow and module boundaries, the [API reference](docs/api.md) lists all 16 endpoints and error contracts, the [data model guide](docs/data-model.md) documents the eight collections and indexes, [testing.md](docs/testing.md) explains the suite, and [deployment.md](docs/deployment.md) covers runtime and hosting.
 
 ![ShipTrace system architecture showing the client, Express boundary, pure analytics core, GitHub adapter, eight MongoDB collections, and the CI pipeline](docs/architecture.svg)
 
@@ -154,9 +157,9 @@ Select any repository card to open the **Repository Detail Workspace**, headed b
 
 ![ShipTrace comparison view on a narrow mobile viewport](docs/screenshots/mobile-comparison.png)
 
-### Walkthrough recording
+### Demonstration note
 
-- 45-second walkthrough GIF or video. [Insert demo link after recording]
+The four application screenshots above are the demonstration evidence for this submission, captured from the seeded app running locally on 2026-12-27. No hosted deployment URL or recorded video is claimed or linked. To reproduce the same views, follow Sections 11–12 and run the seed command; the two Code0 review captures are in [docs/code0-usage.md](docs/code0-usage.md).
 
 ## 11. Setup and installation
 
@@ -241,42 +244,47 @@ heroku run npm run seed
 
 ### Automated coverage
 
-- **Pure analytics and parser unit tests (`server/src/__tests__/analyticsCalculator.test.ts`).** Covers `computeMedian`, `computePercentile`, `roundTo`, `parseGitHubRepoIdentifier`, exclusion of closed unmerged PRs, the 5-PR minimum sample guard, bot exclusion, monorepo tag streams, zero and single-release guards, 15-PR enrichment caps, zero-extra-call review-rigor metrics (`selfMergedPrRatePct`, `uncommentedMergeRatePct`), prior-window momentum deltas, integer `>50%` PR and commit bus factor, revert heuristics and linked `#PR` extraction, objective `pass`/`breach` evaluation, rapid `≤24h` follow-up releases, and unavailable stability metrics.
-- **API and persistence integration tests (`server/src/__tests__/api.integration.test.ts`).** Runs against `mongodb-memory-server` and Supertest covering `/api/v1/health`, `/api/v1/rate-limit`, CRUD for repositories, objectives, and release annotations, Zod `400` validation errors, malformed ID handling, conditional `ETag` 304 responses, lazy per-tab intelligence (`POST /api/v1/repositories/:id/intel`) and fork `N/A (Fork)` handling, sync snapshot persistence, cascade deletes across all eight collections, partial enrichment rate-limit recovery, and static SPA serving with JSON `404` for unknown API routes.
-- **Preseeded snapshot test (`server/src/__tests__/seed.test.ts`).** Clears all eight collections and verifies exact idempotent counts across `vitejs/vite`, `gelenmedya/rustyfiles`, and `nvdriver/nvdriver` (3 repositories, 600 PRs, 182 releases, 45 enrichments, 6 default objectives, 3 intel docs, 3 sync snapshots).
-- **Frontend flow test (`client/src/__tests__/App.test.tsx`).** Verifies comparison rendering, quick-fill input, matrix sorting, `WorkspaceTickerHeader` footprint and filters, navigation across all six workspace tabs (`Overview`, `Code Flow & PRs`, `Releases & Shipping`, `Verification, CI & Hygiene`, `Contributors & Issues`, `Team Governance & History`), chart switcher modes, p90 cycle time and PR rejection rate rendering, unavailable telemetry labels, window filtering with URL persistence, opening and closing `<dialog>` overlays, in-drawer filtering, objective creation and delete confirmation, and release annotation submission.
-- **Manual verification.** Loaded the seeded workspace in a browser on 2026-12-27. The comparison view rendered three preseeded profiles (90-day window, 484 merged PRs, 6/6 objectives passing) with live GitHub quota at 59/60, and the workspace rendered the ticker header, six workspace tabs, velocity and scatter charts, monorepo release streams, sampled PR-size distribution, unavailable Production Stability boundaries, and delivery objectives (see Section 10 screenshots).
-- **Build and type verification.** Server and client Vitest suites, TypeScript typechecks (`tsc --noEmit`, `tsc -b --noEmit`), and production builds (`tsc`, `vite build`) pass via `npm test` and `npm run build`.
+The current automated suite contains **26 tests**: 25 server tests across 3 files (18 analytics, 6 integration, 1 seed) and 1 client flow test.
 
-Test fixtures stay isolated inside automated test suites and `mongodb-memory-server`. Shipped repository baselines in `server/src/seeds/preseededSnapshots.json` come from timestamped public GitHub responses.
+- **Pure analytics and parser unit tests (`server/src/__tests__/analyticsCalculator.test.ts`).** 18 tests covering `computeMedian`, `computePercentile`, `roundTo`, `parseGitHubRepoIdentifier`, exclusion of closed unmerged PRs, the 5-PR minimum sample guard, bot exclusion, monorepo tag streams, zero and single-release guards, 15-PR enrichment caps, zero-extra-call review-rigor metrics (`selfMergedPrRatePct`, `uncommentedMergeRatePct`), prior-window momentum deltas, integer `>50%` PR and commit bus factor, revert heuristics and linked `#PR` extraction, objective `pass`/`breach` evaluation, rapid `≤24h` follow-up releases, release evidence intervals, and unavailable stability metrics.
+- **API and persistence integration tests (`server/src/__tests__/api.integration.test.ts`).** 6 tests against `mongodb-memory-server` and Supertest covering `/api/v1/health`, `/api/v1/rate-limit`, CRUD for repositories, objectives, and release annotations, Zod `400` validation errors, malformed ID handling, conditional `ETag` 304 responses, lazy per-tab intelligence (`POST /api/v1/repositories/:id/intel`) and fork `N/A (Fork)` handling, sync snapshot persistence, cascade deletes across all eight collections, partial enrichment rate-limit recovery, quota-truncated pagination preserving the prior ETag and backfilling missing pages on retry, and static SPA serving with JSON `404` for unknown API routes.
+- **Preseeded snapshot test (`server/src/__tests__/seed.test.ts`).** 1 test clearing all eight collections and verifying exact idempotent counts across `vitejs/vite`, `gelenmedya/rustyfiles`, and `nvdriver/nvdriver` (3 repositories, 600 PRs, 182 releases, 45 enrichments, 6 default objectives, 3 intel docs, 3 sync snapshots).
+- **Frontend flow test (`client/src/__tests__/App.test.tsx`).** 1 test verifying comparison rendering, quick-fill input, matrix sorting, `WorkspaceTickerHeader` footprint and filters, navigation across all six workspace tabs (`Overview`, `Code Flow & PRs`, `Releases & Shipping`, `Verification, CI & Hygiene`, `Contributors & Issues`, `Team Governance & History`), chart switcher modes, p90 cycle time and PR rejection rate rendering, unavailable telemetry labels, window filtering with URL persistence, opening and closing `<dialog>` overlays, in-drawer filtering, objective creation and delete confirmation, and release annotation submission.
+- **Manual verification.** Loaded the seeded workspace in a browser on 2026-12-27. The comparison view rendered three preseeded profiles (90-day window, 484 merged PRs, 6/6 objectives passing) with live GitHub quota at 59/60, and the workspace rendered the ticker header, six workspace tabs, velocity and scatter charts, monorepo release streams, sampled PR-size distribution, unavailable Production Stability boundaries, and delivery objectives (see Section 10 screenshots).
+- **Build and type verification.** Server and client Vitest suites (25 + 1 tests), TypeScript typechecks (`tsc --noEmit`, `tsc -b --noEmit`), and production builds (`tsc`, `vite build`) pass via `npm test` and `npm run build`.
+
+Test fixtures stay isolated inside automated test suites and `mongodb-memory-server`. The GitHub adapter is tested through an injected mock `fetch`, so no test calls live GitHub. Shipped repository baselines in `server/src/seeds/preseededSnapshots.json` come from timestamped public GitHub responses. Detailed coverage, commands, and gaps are in [docs/testing.md](docs/testing.md).
 
 ## 14. AI development experience with Code0
 
 I used the [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) as a repository-aware pairing tool. Each slice followed the same loop. I framed one small goal with relevant files as context, asked Code0 to draft or diagnose, reviewed the diff line by line, and verified the change with typechecks, Vitest, Supertest, `mongodb-memory-server`, Docker, or browser checks.
 
-![Code0-assisted development workflow and seven verified tasks](docs/code0-workflow.svg)
+The detailed write-up covers the OpenCode model route, the pstack skills I applied, and two captured Code0 reviews with their verification status: [docs/code0-usage.md](docs/code0-usage.md).
 
-| # | Activity | Focus | Verification |
-|---|---|---|---|
-| 1 | Provenance-first analytics engine | Domain types, statistics, boundary rules | `analyticsCalculator.test.ts` |
-| 2 | MongoDB schemas and idempotent sync | Eight collections, compound indexes, upserts, cascade deletes | `api.integration.test.ts` |
-| 3 | GitHub adapter (ETag, pagination, quota) | Conditional 304s, Zod boundary parsing, failure isolation | Mocked 304 and injected 403 tests |
-| 4 | API boundary hardening | Zod schemas, error mapping, SPA fallback | Supertest validation and routing tests |
-| 5 | Snapshot capture and deterministic seeding | Timestamped baselines, idempotent seed | `seed.test.ts` and `preseededSnapshots.json` |
-| 6 | React workspace and evidence drilldown | Six-tab UI, native `<dialog>`, React Query | `App.test.tsx`, `tsc`, `vite build` |
-| 7 | CI, Docker Compose, and single-process deploy | GitHub Actions, Compose healthcheck, Heroku | `.github/workflows/ci.yml`, `docker-compose.yml`, `Procfile` |
+![Code0-assisted development workflow and five verified activity groups](docs/code0-workflow.svg)
+
+| # | Activity group | What Code0 helped with | Independent verification | Outcome |
+|---|---|---|---|---|
+| 1 | Provenance-first analytics engine | Drafting domain types, metric contracts, boundary rules, and edge-case fixtures | `analyticsCalculator.test.ts` (18 unit tests) | 19 metrics with provenance, sample guards, momentum deltas, and explicit unavailable Production Stability |
+| 2 | MongoDB persistence and idempotent sync | Auditing eight schemas, compound indexes, bulk upserts, and cascade delete paths | `api.integration.test.ts` (6 tests), `seed.test.ts` (1 test) | Idempotent re-sync and double-seed, preserved annotations/objectives, no duplicate rows |
+| 3 | GitHub adapter and quota-safe sync | Review surfaced the pagination ETag overwrite bug and traced ETag/304, quota, and enrichment paths | Mocked fetch tests including quota-truncated pagination regression and backfill retry | Truncated PR/release pagination stays `partial`, keeps the previous ETag, and backfills later; base data survives enrichment rate limits |
+| 4 | API contracts and React workspace | Drafting Zod schemas, error envelope, typed API calls, React Query hooks, six-tab workspace, dialog and drawer wiring | Supertest validation/routing tests, `client/src/__tests__/App.test.tsx`, typechecks, and production build | 16 endpoints with uniform errors, six accessible tabs, URL-persisted filters, objectives, annotations, and evidence drawer |
+| 5 | Deterministic seeding, CI, and deployment | Scaffolding snapshot seeder, two-job CI workflow, Compose healthcheck, Procfile, and graceful shutdown | Seeder count assertions, `npm test`, `npm run build`, `.github/workflows/ci.yml`, `docker-compose.yml` | Three offline profiles, 26 automated tests green, and one-process production serving documented in [docs/deployment.md](docs/deployment.md) |
+
+Code0 did not edit files in the two captured review sessions. I treated its findings as leads, checked the cited lines myself, and made the resulting code and test changes in this repository. The detailed narrative, model route, pstack skills, and both review screenshots are in [docs/code0-usage.md](docs/code0-usage.md).
 
 ### Key catches during Code0 review
 
 1. **Analytics engine.** Recomputed medians and p90 values by hand against fixtures, clamped negative cycle times to zero, anchored time windows to `referenceDate ?? snapshotCapturedAt ?? lastSyncedAt ?? now`, and kept `deploymentReworkRate` and `failedDeploymentRecoveryTime` explicitly `unavailable` instead of approximating them from PR or release proxies.
 2. **MongoDB persistence.** Aligned compound indexes to real query sort keys (`{ repositoryId, mergedAtGh: -1 }`, `{ repositoryId, publishedAtGh: -1 }`, `{ repositoryId, capturedAt: -1 }`), fixed bulk-write totals to sum `upsertedCount + modifiedCount`, and used `$setOnInsert` for default objectives so user edits survive re-seeding.
-3. **GitHub adapter.** Added a remaining-quota pagination stop (`remaining < 5`), switched large-repository commit history from `/stats/code_frequency` (HTTP 422 on repos with 10,000+ commits) to `/stats/participation`, treated fork `/community/profile` responses as `fork_na` rather than errors, and parsed GitHub responses with Zod at the HTTP boundary.
+3. **GitHub adapter and pagination.** Added a remaining-quota pagination stop (`remaining < 5`) and switched large-repository commit history from `/stats/code_frequency` (HTTP 422 on repos with 10,000+ commits) to `/stats/participation`; treated fork `/community/profile` responses as `fork_na`; parsed GitHub responses with Zod; and fixed the Code0-reported bug where a truncated PR/release fetch advanced the stored ETag and made short history look complete. `fetchPaginatedList()` now returns `complete`/`incompleteReason`, truncated results return `etag: null`, `syncRepository()` keeps the prior ETag and marks the sync `partial`, and the new integration test verifies a retry backfills missing pages.
 4. **API and deployment wiring.** Verified `server/src/index.ts` passes `staticDir` to `createApp` only when `NODE_ENV=production` or `SERVE_STATIC=true`, while `app.use('/api', notFoundHandler)` guarantees unknown `/api/*` paths always return JSON `404` instead of `index.html`.
-5. **Frontend state and dialogs.** Ensured `<dialog>` close events reset React state cleanly with focus return, added the `beforetoggle` fallback for browsers lacking `popover="hint"`, keyed `WorkspaceView` by `selectedRepoId` to clear tab filters across repository switches, and removed duplicate objective, chart, and export code across tabs.
+5. **Frontend state and dialogs.** Ensured `<dialog>` close events reset React state cleanly with focus return, added the `beforetoggle` fallback for browsers lacking `popover="hint"`, keyed `WorkspaceView` by `selectedRepoId` to clear tab filters across repository switches, showed a partial-sync banner for truncated pagination, and removed duplicate objective, chart, and export code across tabs.
 
 ## 15. Known limitations
 
 - **No production deployment or incident telemetry.** Measuring production deployment frequency, change lead time, change failure rate, and recovery time requires external pipeline and incident connectors that ShipTrace excludes.
 - **Sampled change-size and CI enrichment.** Diff sizes and commit check runs inspect at most the latest 15 merged PRs per repository to stay within GitHub's 60 requests per hour unauthenticated quota.
 - **Single-workspace model.** Authentication, role permissions, scheduled polling workers, and webhook listeners are out of scope.
-- **Rate limits without a token.** Repeated live syncs across several repositories without `GITHUB_TOKEN` exhaust GitHub's unauthenticated IP quota, leaving stored snapshots and quota reset timestamps intact.
+- **Rate limits and page caps.** Repeated live syncs across several repositories without `GITHUB_TOKEN` exhaust GitHub's unauthenticated IP quota, leaving stored snapshots and quota reset timestamps intact. Base PR sync stops at 2 pages (200 PRs) and releases at 1 page (100 releases) per sync; truncated syncs now stay `partial`, keep the previous ETag, and require a later sync to backfill missing pages instead of silently looking complete.
+- **No hosted demonstration link.** The public repository includes screenshots and local run instructions, but no deployed URL, video, or live public API endpoint is claimed.

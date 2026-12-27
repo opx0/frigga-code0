@@ -6,6 +6,7 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 import mongoose from 'mongoose';
 import request from 'supertest';
 import { createApp } from '../app.js';
+import { parseHttpListenTarget } from '../config/env.js';
 import {
   DeliveryObjectiveModel,
   PrEnrichmentModel,
@@ -39,12 +40,34 @@ function makeMockGitHubFetch(options?: {
   failEnrichmentAfterCount?: number;
   prCount?: number;
   isFork?: boolean;
+  paginationRecovery?: boolean;
 }) {
   const prCount = options?.prCount ?? 18;
   let metaCalls = 0;
   let prCalls = 0;
   let relCalls = 0;
   let detailCalls = 0;
+  let closedPrPage1Calls = 0;
+
+  const buildClosedPrItems = (numbers: number[], baseMs: number) =>
+    numbers.map((num) => {
+      const mergedAt = new Date(baseMs - (prCount - num) * 86_400_000);
+      const createdAt = new Date(mergedAt.getTime() - (num + 2) * 3_600_000);
+      return {
+        number: num,
+        title: num === 1 ? 'Revert "bad change"' : `feat: widget update #${num}`,
+        state: 'closed',
+        user: { login: num === 2 ? 'dependabot[bot]' : 'alice', type: num === 2 ? 'Bot' : 'User' },
+        html_url: `https://github.com/acme/widgets/pull/${num}`,
+        created_at: createdAt.toISOString(),
+        updated_at: mergedAt.toISOString(),
+        closed_at: mergedAt.toISOString(),
+        merged_at: mergedAt.toISOString(),
+        head: { sha: `sha-${num}`, ref: `feat-${num}` },
+        base: { ref: 'main' },
+        labels: [{ name: 'enhancement' }],
+      };
+    });
 
   return async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
@@ -202,30 +225,38 @@ function makeMockGitHubFetch(options?: {
           },
         ]);
       }
+      if (options?.paginationRecovery) {
+        const page = Number(parsed.searchParams.get('page') ?? '1');
+        const baseMs = new Date('2026-12-26T12:00:00Z').getTime();
+        if (page === 1) {
+          closedPrPage1Calls += 1;
+          const items = buildClosedPrItems(
+            Array.from({ length: 100 }, (_, idx) => 102 - idx),
+            baseMs,
+          );
+          const firstAttempt = closedPrPage1Calls === 1;
+          return jsonResponse(items, 200, {
+            etag: firstAttempt ? '"pr-etag-partial"' : '"pr-etag-complete"',
+            link: '<https://api.github.com/repos/acme/widgets/pulls?state=closed&per_page=100&page=2>; rel="next"',
+            'x-ratelimit-remaining': firstAttempt ? '4' : '45',
+          });
+        }
+        if (page === 2) {
+          return jsonResponse(buildClosedPrItems([2, 1], baseMs), 200, {
+            'x-ratelimit-remaining': '44',
+          });
+        }
+      }
+
       prCalls += 1;
       if (options?.use304OnSecondCall && prCalls > 1 && ifNoneMatch === '"pr-etag-1"') {
         return new Response(null, { status: 304, headers: { etag: '"pr-etag-1"' } });
       }
       const baseMs = new Date('2026-12-26T12:00:00Z').getTime();
-      const items = Array.from({ length: prCount }, (_, idx) => {
-        const num = prCount - idx;
-        const mergedAt = new Date(baseMs - idx * 86_400_000);
-        const createdAt = new Date(mergedAt.getTime() - (idx + 2) * 3_600_000);
-        return {
-          number: num,
-          title: num === 1 ? 'Revert "bad change"' : `feat: widget update #${num}`,
-          state: 'closed',
-          user: { login: num === 2 ? 'dependabot[bot]' : 'alice', type: num === 2 ? 'Bot' : 'User' },
-          html_url: `https://github.com/acme/widgets/pull/${num}`,
-          created_at: createdAt.toISOString(),
-          updated_at: mergedAt.toISOString(),
-          closed_at: mergedAt.toISOString(),
-          merged_at: mergedAt.toISOString(),
-          head: { sha: `sha-${num}`, ref: `feat-${num}` },
-          base: { ref: 'main' },
-          labels: [{ name: 'enhancement' }],
-        };
-      });
+      const items = buildClosedPrItems(
+        Array.from({ length: prCount }, (_, idx) => prCount - idx),
+        baseMs,
+      );
       return jsonResponse(items, 200, { etag: '"pr-etag-1"' });
     }
 
@@ -564,6 +595,39 @@ describe('ShipTrace API & Persistence Integration', () => {
     expect(analytics.body.data.metrics.medianPrSizeLines.sampleSize).toBe(2);
   });
 
+  it('keeps the prior ETag on truncated pagination and backfills missing PR pages on retry', async () => {
+    const adapter = new GitHubAdapterService({
+      fetchImpl: makeMockGitHubFetch({ paginationRecovery: true }),
+    });
+    const workspace = new WorkspaceCrudService(adapter);
+    const app = createApp({ githubAdapter: adapter, workspaceService: workspace });
+
+    const createRes = await request(app)
+      .post('/api/v1/repositories')
+      .send({ repository: 'acme/widgets' });
+    expect(createRes.status).toBe(201);
+    const repoId: string = createRes.body.data.repository.id;
+    expect(createRes.body.data.repository.syncStatus).toBe('partial');
+    expect(createRes.body.data.syncSummary.pullRequestsPaginationComplete).toBe(false);
+    expect(createRes.body.data.syncSummary.releasesPaginationComplete).toBe(true);
+    expect(createRes.body.data.repository.enrichmentNote).toContain('PR history incomplete');
+    expect(await PullRequestModel.countDocuments({ repositoryId: repoId })).toBe(100);
+
+    const afterFirstSync = await RepositoryModel.findById(repoId).lean();
+    expect(afterFirstSync?.prEtag).toBeNull();
+
+    const retryRes = await request(app)
+      .post(`/api/v1/repositories/${repoId}/sync`)
+      .send({});
+    expect(retryRes.status).toBe(200);
+    expect(retryRes.body.data.syncSummary.syncStatus).toBe('synced');
+    expect(retryRes.body.data.syncSummary.pullRequestsPaginationComplete).toBe(true);
+    expect(await PullRequestModel.countDocuments({ repositoryId: repoId })).toBe(102);
+
+    const afterRetry = await RepositoryModel.findById(repoId).lean();
+    expect(afterRetry?.prEtag).toBe('"pr-etag-complete"');
+  });
+
   it('serves static SPA assets in production mode while preserving JSON 404 for unknown /api routes', async () => {
     const tmpStaticDir = fs.mkdtempSync(path.join(os.tmpdir(), 'shiptrace-static-'));
     try {
@@ -591,5 +655,36 @@ describe('ShipTrace API & Persistence Integration', () => {
     } finally {
       fs.rmSync(tmpStaticDir, { recursive: true, force: true });
     }
+  });
+
+  it('parses AWS_LAMBDA_HTTP_ENDPOINT targets and awaits ensureDatabaseConnection before data routes', async () => {
+    expect(parseHttpListenTarget(undefined, 5000)).toEqual({ port: 5000 });
+    expect(parseHttpListenTarget('127.0.0.1:8080', 5000)).toEqual({
+      host: '127.0.0.1',
+      port: 8080,
+    });
+    expect(parseHttpListenTarget('[::1]:9000', 5000)).toEqual({
+      host: '::1',
+      port: 9000,
+    });
+    expect(parseHttpListenTarget('bad-value', 5000)).toEqual({ port: 5000 });
+
+    let connectAttempts = 0;
+    const failingApp = createApp({
+      ensureDatabaseConnection: async () => {
+        connectAttempts += 1;
+        throw new Error('Atlas unreachable');
+      },
+    });
+
+    const healthRes = await request(failingApp).get('/api/v1/health');
+    expect(healthRes.status).toBe(200);
+    expect(healthRes.body.ok).toBe(true);
+    expect(connectAttempts).toBe(1);
+
+    const reposRes = await request(failingApp).get('/api/v1/repositories');
+    expect(reposRes.status).toBe(500);
+    expect(reposRes.body.ok).toBe(false);
+    expect(connectAttempts).toBe(2);
   });
 });

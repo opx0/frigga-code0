@@ -54,6 +54,8 @@ interface SyncSummary {
   pullRequestsUpserted: number;
   releasesUpserted: number;
   pullRequestsEnriched: number;
+  pullRequestsPaginationComplete: boolean;
+  releasesPaginationComplete: boolean;
   rateLimit: RateLimitInfo | null;
 }
 
@@ -353,6 +355,9 @@ export class WorkspaceCrudService {
     let pullRequestsUpserted = 0;
     let releasesNotModified = false;
     let releasesUpserted = 0;
+    let pullRequestsPaginationComplete = true;
+    let releasesPaginationComplete = true;
+    const paginationNotes: string[] = [];
 
     try {
       const metaRes = await this.githubAdapter.fetchRepositoryMetadata(
@@ -377,16 +382,30 @@ export class WorkspaceCrudService {
       const prRes = await this.githubAdapter.fetchClosedPullRequests(owner, name, repoDoc.prEtag);
       latestRateLimit = prRes.rateLimit ?? latestRateLimit;
       prsNotModified = prRes.notModified;
+      pullRequestsPaginationComplete = prRes.complete;
       if (!prRes.notModified) {
-        repoDoc.prEtag = prRes.etag;
+        if (prRes.complete) {
+          repoDoc.prEtag = prRes.etag;
+        } else {
+          paginationNotes.push(
+            `PR history incomplete (${prRes.incompleteReason ?? 'more pages remain'}); kept the previous ETag so the next sync can backfill.`,
+          );
+        }
         pullRequestsUpserted = await bulkUpsertPullRequests(repoDoc._id, prRes.data);
       }
 
       const relRes = await this.githubAdapter.fetchReleases(owner, name, repoDoc.releasesEtag);
       latestRateLimit = relRes.rateLimit ?? latestRateLimit;
       releasesNotModified = relRes.notModified;
+      releasesPaginationComplete = relRes.complete;
       if (!relRes.notModified) {
-        repoDoc.releasesEtag = relRes.etag;
+        if (relRes.complete) {
+          repoDoc.releasesEtag = relRes.etag;
+        } else {
+          paginationNotes.push(
+            `Release history incomplete (${relRes.incompleteReason ?? 'more pages remain'}); kept the previous ETag so the next sync can backfill.`,
+          );
+        }
         releasesUpserted = await bulkUpsertReleases(repoDoc._id, relRes.data);
       }
     } catch (err) {
@@ -403,15 +422,18 @@ export class WorkspaceCrudService {
     latestRateLimit = enrichmentOutcome.latestRateLimit;
 
     const now = new Date();
-    const isDegraded =
+    const enrichmentDegraded =
       enrichmentOutcome.enrichmentStatus === 'partial' ||
       enrichmentOutcome.enrichmentStatus === 'rate_limited';
+    const isDegraded = enrichmentDegraded || paginationNotes.length > 0;
+    const combinedNote =
+      [...paginationNotes, enrichmentOutcome.enrichmentNote].filter(Boolean).join(' ') || null;
     repoDoc.syncStatus = isDegraded ? 'partial' : 'synced';
     repoDoc.enrichmentStatus = enrichmentOutcome.enrichmentStatus;
-    repoDoc.enrichmentNote = enrichmentOutcome.enrichmentNote;
+    repoDoc.enrichmentNote = combinedNote;
     repoDoc.lastSyncedAt = now;
     repoDoc.snapshotCapturedAt = now;
-    repoDoc.lastSyncError = isDegraded ? enrichmentOutcome.enrichmentNote : null;
+    repoDoc.lastSyncError = isDegraded ? combinedNote : null;
     repoDoc.rateLimit = latestRateLimit;
     await repoDoc.save();
 
@@ -434,6 +456,8 @@ export class WorkspaceCrudService {
       pullRequestsUpserted,
       releasesUpserted,
       pullRequestsEnriched: enrichmentOutcome.pullRequestsEnriched,
+      pullRequestsPaginationComplete,
+      releasesPaginationComplete,
       rateLimit: latestRateLimit,
     };
   }
